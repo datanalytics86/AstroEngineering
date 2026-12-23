@@ -294,7 +294,10 @@ async def get_transits(request: Request, body: TransitRequest):
     """
     t0 = time.perf_counter()
     natal = [p.model_dump() for p in body.natal_planets]
-    cache_key = transit_cache_key(natal, body.start_date, body.end_date, body.latitude, body.longitude)
+    residence = body.residence.model_dump() if body.residence is not None else None
+    cache_key = transit_cache_key(
+        natal, body.start_date, body.end_date, body.latitude, body.longitude, residence
+    )
     cached = transit_lru.get(cache_key)
     if cached is not None:
         _track("transits.compute.cache_hit", planet_count=len(body.natal_planets))
@@ -307,6 +310,7 @@ async def get_transits(request: Request, body: TransitRequest):
             body.end_date,
             body.latitude,
             body.longitude,
+            residence,
         )
         transit_lru.set(cache_key, result)
         duration_ms = int((time.perf_counter() - t0) * 1000)

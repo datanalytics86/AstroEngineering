@@ -7,11 +7,14 @@ import swisseph as swe
 from datetime import datetime, timedelta
 from .chart import to_julian_day, calc_planet_position, PLANET_IDS, PLANET_SYMBOLS
 from .houses import longitude_to_sign, degrees_to_dms
+from .aspects import ASPECTS, TRANSIT_ORBS, score_transit, importance_label, angular_distance
+from .passes import half_day_samples, find_exact_passes, pass_payload
+from .local_sky import find_lunations, eclipse_visibility
+from .calibration import day_load, percentile
 
 # Planetas "rápidos" cuyas retrogradaciones se reportan como bandas propias
 # (no se escanean como aspectos porque son demasiado fugaces para una vista anual).
 RETRO_PLANETS = ("Mercurio", "Venus", "Marte")
-from .aspects import ASPECTS, TRANSIT_ORBS, score_transit, importance_label, angular_distance
 
 # Solo planetas lentos con impacto real en pronósticos
 TRANSIT_PLANETS = [
@@ -245,60 +248,6 @@ def compute_retrograde_periods(
     return results
 
 
-def find_exact_aspect_date(
-    planet_id: int,
-    natal_longitude: float,
-    aspect_angle: float,
-    approx_jd: float,
-    search_radius_days: int = 45,
-) -> str:
-    """
-    Encuentra el momento exacto de un aspecto en dos fases:
-      1) Barrido grueso ±search_radius_days (paso 1 día) para localizar la pasada
-         más cercana — tolera errores grandes en el approx_jd de inicio,
-         típicos cuando un tránsito tiene múltiples pasadas retrógradas.
-      2) Refinamiento binario ±1 día con 20 iteraciones (precisión ~1 minuto).
-    """
-    best_jd = approx_jd
-    best_orb = 999.0
-
-    # Fase 1: barrido grueso
-    for offset in range(-search_radius_days, search_radius_days + 1):
-        test_jd = approx_jd + offset
-        pos = calc_planet_position(test_jd, planet_id)
-        if pos is None:
-            continue
-        angle = angular_distance(pos["longitude"], natal_longitude)
-        orb = abs(angle - aspect_angle)
-        if orb < best_orb:
-            best_orb = orb
-            best_jd = test_jd
-
-    # Fase 2: refinamiento binario simétrico
-    step = 0.5
-    for _ in range(20):
-        for direction in (-1, 1):
-            test_jd = best_jd + direction * step
-            pos = calc_planet_position(test_jd, planet_id)
-            if pos is None:
-                continue
-            angle = angular_distance(pos["longitude"], natal_longitude)
-            orb = abs(angle - aspect_angle)
-            if orb < best_orb:
-                best_orb = orb
-                best_jd = test_jd
-        step /= 2
-
-    year, month, day, hour = swe.revjul(best_jd)
-    hour_int = int(hour)
-    minute_int = int((hour - hour_int) * 60)
-    try:
-        dt = datetime(int(year), int(month), int(day), hour_int, minute_int)
-        return dt.strftime("%Y-%m-%dT%H:%M:00Z")
-    except Exception:
-        return f"{int(year)}-{int(month):02d}-{int(day):02d}T{hour_int:02d}:{minute_int:02d}:00Z"
-
-
 def consolidate_transits(raw_transits: list[dict]) -> list[dict]:
     """
     Agrupa tránsitos continuos del mismo planeta-aspecto-natal en un solo evento.
@@ -357,13 +306,26 @@ def calculate_transit_timeline(
     end_date_str: str,
     lat: float,
     lon: float,
+    residence: dict | None = None,
 ) -> dict:
     """
     Escanea con paso adaptativo las posiciones de planetas transitantes y detecta
-    cuándo forman aspectos con planetas natales.
+    cuándo forman aspectos con planetas natales, todas sus pasadas exactas,
+    la carga diaria calibrada, las retrogradaciones de la ventana y eventos clave.
     """
     start_date = datetime.fromisoformat(start_date_str)
     end_date = datetime.fromisoformat(end_date_str)
+    jd0 = to_julian_day(start_date.year, start_date.month, start_date.day, 0.0)
+    jd1 = to_julian_day(end_date.year, end_date.month, end_date.day, 24.0)
+    n_days = (end_date.date() - start_date.date()).days + 1
+
+    # Muestras cada 0,5 días calculadas UNA sola vez por planeta transitante:
+    # índice 2*d + 1 corresponde al día d a las 12:00 UT.
+    samples_by_planet: dict[str, list[tuple[float, float]]] = {}
+    for tp_name in TRANSIT_PLANETS:
+        pid = PLANET_IDS.get(tp_name)
+        if pid is not None:
+            samples_by_planet[tp_name] = half_day_samples(pid, jd0, jd1)
 
     raw_transits = []
 
@@ -371,16 +333,19 @@ def calculate_transit_timeline(
         if tp_name not in PLANET_IDS:
             continue
 
+        pid = PLANET_IDS[tp_name]
         step_days = timedelta(days=SCAN_STEP.get(tp_name, 5))
         current = start_date
 
         while current <= end_date:
             jd = to_julian_day(current.year, current.month, current.day, 12.0)
-            tp = calc_planet_position(jd, PLANET_IDS[tp_name])
+            tp = calc_planet_position(jd, pid)
             if tp is None:
                 current += step_days
                 continue
             tp_sign = longitude_to_sign(tp["longitude"])
+            tp_next_loaded = False
+            tp_next = None
 
             for np in natal_planets:
                 angle = angular_distance(tp["longitude"], np["longitude"])
@@ -391,8 +356,9 @@ def calculate_transit_timeline(
 
                     if orb <= orb_limit:
                         # Applying = orb is decreasing (transit moving toward exact)
-                        jd_next = jd + 1.0
-                        tp_next = calc_planet_position(jd_next, PLANET_IDS[tp_name])
+                        if not tp_next_loaded:
+                            tp_next = calc_planet_position(jd + 1.0, pid)
+                            tp_next_loaded = True
                         if tp_next is None:
                             applying = False
                         else:
@@ -418,33 +384,64 @@ def calculate_transit_timeline(
 
     consolidated = consolidate_transits(raw_transits)
 
+    # Precalcular dict de longitudes de aspectos para lookup rápido
+    aspect_angle_map = {a["name"]: a["angle"] for a in ASPECTS}
+    tz_name = residence.get("tz_name") if residence else None
+
+    # Calcular todas las pasadas exactas y asignar cada pasada a un solo evento
+    # cuyo intervalo [enters_orb, leaves_orb] la contenga con holgura SCAN_STEP + 1 días.
+    grouped_indices: dict[tuple[str, str, str], list[int]] = {}
+    for idx, t in enumerate(consolidated):
+        key = (t["transit_planet"], t["natal_planet"], t["aspect_name"])
+        grouped_indices.setdefault(key, []).append(idx)
+
+    assigned_passes: list[list[float]] = [[] for _ in consolidated]
+    for (tp_name, _np_name, asp_name), idxs in grouped_indices.items():
+        pid = PLANET_IDS.get(tp_name)
+        samples = samples_by_planet.get(tp_name)
+        aspect_angle = aspect_angle_map.get(asp_name)
+        if pid is None or not samples or aspect_angle is None:
+            continue
+
+        natal_lon = float(consolidated[idxs[0]]["natal_longitude"])
+        all_pass_jds = find_exact_passes(pid, natal_lon, aspect_angle, samples)
+        if not all_pass_jds:
+            continue
+
+        margin = SCAN_STEP.get(tp_name, 5) + 1
+        intervals: list[tuple[int, float, float]] = []
+        for idx in idxs:
+            ev_t = consolidated[idx]
+            e_dt = datetime.fromisoformat(ev_t["enters_orb"])
+            l_dt = datetime.fromisoformat(ev_t["leaves_orb"])
+            e_jd = to_julian_day(e_dt.year, e_dt.month, e_dt.day, 0.0)
+            l_jd = to_julian_day(l_dt.year, l_dt.month, l_dt.day, 24.0)
+            intervals.append((idx, e_jd, l_jd))
+
+        for p_jd in all_pass_jds:
+            best_idx = None
+            best_dist = float("inf")
+            for idx, e_jd, l_jd in intervals:
+                if (e_jd - margin) <= p_jd <= (l_jd + margin):
+                    if e_jd <= p_jd <= l_jd:
+                        dist = 0.0
+                    else:
+                        dist = min(abs(p_jd - e_jd), abs(p_jd - l_jd))
+                    if dist < best_dist:
+                        best_dist = dist
+                        best_idx = idx
+            if best_idx is not None:
+                assigned_passes[best_idx].append(p_jd)
+
     current_transits = []
     exact_aspects_calendar = []
 
-    # Precalcular dict de longitudes de aspectos para lookup rápido
-    aspect_angle_map = {a["name"]: a["angle"] for a in ASPECTS}
-
-    for t in consolidated:
+    for idx, t in enumerate(consolidated):
         sc = score_transit(t["transit_planet"], t["natal_planet"], t["aspect_name"], t["orb"])
-
-        # Solo calcular fecha exacta para tránsitos significativos (score > 1)
-        exact_date = None
-        if sc > 1.0:
-            try:
-                enters_parts = list(map(int, t["enters_orb"].split("-")))
-                leaves_parts = list(map(int, t["leaves_orb"].split("-")))
-                enters_jd = to_julian_day(*enters_parts, 12.0)
-                leaves_jd = to_julian_day(*leaves_parts, 12.0)
-                mid_jd = (enters_jd + leaves_jd) / 2
-                aspect_angle = aspect_angle_map.get(t["aspect_name"], 0)
-                exact_date = find_exact_aspect_date(
-                    PLANET_IDS[t["transit_planet"]],
-                    t["natal_longitude"],
-                    aspect_angle,
-                    mid_jd,
-                )
-            except Exception:
-                exact_date = t["enters_orb"] + "T12:00:00Z"
+        pid = PLANET_IDS[t["transit_planet"]]
+        pass_jds = sorted(assigned_passes[idx])
+        exact_passes = [pass_payload(p_jd, pid, tz_name) for p_jd in pass_jds]
+        exact_date = exact_passes[0]["utc"] if exact_passes else None
 
         event = {
             "transit_planet": t["transit_planet"],
@@ -457,6 +454,7 @@ def calculate_transit_timeline(
             "orb": t["orb"],
             "applying": t["applying"],
             "exact_date": exact_date,
+            "exact_passes": exact_passes,
             "enters_orb": t["enters_orb"],
             "leaves_orb": t["leaves_orb"],
             "nature": t["nature"],
@@ -470,21 +468,72 @@ def calculate_transit_timeline(
             f"{t['aspect_name'].lower().replace(' ', '_')}_"
             f"{t['natal_planet'].lower()}"
         )
-        exact_date_short = exact_date[:10] if exact_date else t["enters_orb"]
-        exact_aspects_calendar.append({
-            "date": exact_date_short,
-            "transit_planet": t["transit_planet"],
-            "aspect": t["aspect_name"],
-            "natal_planet": t["natal_planet"],
-            "interpretation_key": interp_key,
-        })
+        for p in exact_passes:
+            exact_aspects_calendar.append({
+                "date": p["local_date"] or p["utc"][:10],
+                "transit_planet": t["transit_planet"],
+                "aspect": t["aspect_name"],
+                "natal_planet": t["natal_planet"],
+                "interpretation_key": interp_key,
+            })
 
     current_transits.sort(key=lambda x: x["score"], reverse=True)
     exact_aspects_calendar.sort(key=lambda x: x["date"])
 
-    timeline, raw_intensity = build_monthly_timeline(current_transits, start_date, end_date)
-    retro_periods = compute_retrograde_periods(start_date.year)
-    key_events = find_key_events(natal_planets, start_date_str, end_date_str)
+    # Carga diaria y percentil diario/mensual calibrado (E3), reutilizando muestras 12:00 UT
+    daily_load: list[dict] = []
+    month_loads: dict[str, list[float]] = {}
+    for d in range(n_days):
+        day_dt = start_date + timedelta(days=d)
+        day_iso = day_dt.date().isoformat()
+        sample_idx = 2 * d + 1
+        sky_noon: dict[str, float] = {}
+        for tp_name, samples in samples_by_planet.items():
+            if sample_idx < len(samples):
+                sky_noon[tp_name] = samples[sample_idx][1]
+            else:
+                pos = calc_planet_position(jd0 + d + 0.5, PLANET_IDS[tp_name])
+                if pos is not None:
+                    sky_noon[tp_name] = pos["longitude"]
+        load = day_load(sky_noon, natal_planets)
+        pct = percentile(load, natal_planets, "dia")
+        daily_load.append({
+            "date": day_iso,
+            "load": round(load, 4),
+            "percentile": pct,
+        })
+        month_loads.setdefault(day_iso[:7], []).append(load)
+
+    monthly_intensity_scores: dict[str, float] = {
+        mk: round(percentile(sum(vals) / len(vals), natal_planets, "mes") / 10.0, 1)
+        for mk, vals in month_loads.items()
+    }
+
+    timeline, raw_intensity = build_monthly_timeline(
+        current_transits,
+        start_date,
+        end_date,
+        monthly_intensity_scores=monthly_intensity_scores,
+    )
+
+    # Retrogradaciones de todos los años que toca la ventana, sin duplicados
+    seen_retro: set[tuple[str, str, str]] = set()
+    retro_periods: list[dict] = []
+    for yr in range(start_date.year, end_date.year + 1):
+        for r in compute_retrograde_periods(yr):
+            if r["end_date"] >= start_date_str and r["start_date"] <= end_date_str:
+                rkey = (r["planet"], r["start_date"], r["end_date"])
+                if rkey not in seen_retro:
+                    seen_retro.add(rkey)
+                    retro_periods.append(r)
+    retro_periods.sort(key=lambda r: (r["start_date"], r["planet"]))
+
+    key_events = find_key_events(
+        natal_planets,
+        start_date_str,
+        end_date_str,
+        residence=residence,
+    )
 
     return {
         "current_transits": current_transits,
@@ -492,21 +541,21 @@ def calculate_transit_timeline(
         "exact_aspects_calendar": exact_aspects_calendar,
         "retro_periods": retro_periods,
         "raw_intensity": raw_intensity,
+        "daily_load": daily_load,
         "key_events": key_events,
     }
 
 
 def build_monthly_timeline(
-    transits: list[dict], start_date: datetime, end_date: datetime
+    transits: list[dict],
+    start_date: datetime,
+    end_date: datetime,
+    monthly_intensity_scores: dict[str, float] | None = None,
 ) -> tuple[list[dict], list[float]]:
     """
-    Agrupa tránsitos activos por mes con intensidad ponderada por fase y narrativa.
+    Agrupa tránsitos activos por mes con intensidad calibrada (percentil/10) y narrativa.
 
-    Mejoras respecto a la versión anterior:
-    - Intensidad ponderada: exactos (1.8×) > entrando (1.4×) > saliendo (0.8×) > continuos (0.4×)
-    - Tema dominante prioriza tránsitos exactos o entrantes este mes (no solo el de mayor score)
-    - Muestra tránsitos variados: exactos primero, luego entrantes, luego continuos por orbe
-    - Incluye narrativa (theme_summary) y áreas de vida (life_areas_affected)
+    `raw_intensity` conserva la intensidad ponderada sin recortar (usada por climate.ts).
     """
     months: dict[str, list] = {}
     current = start_date.replace(day=1)
@@ -530,10 +579,15 @@ def build_monthly_timeline(
     for month_key, month_transits in sorted(months.items()):
         sky_y, sky_m = map(int, month_key.split("-"))
         if not month_transits:
+            cal_intensity = (
+                monthly_intensity_scores[month_key]
+                if monthly_intensity_scores is not None and month_key in monthly_intensity_scores
+                else 0.0
+            )
             timeline.append({
                 "month": month_key,
                 "transits_active": [],
-                "intensity_score": 0.0,
+                "intensity_score": cal_intensity,
                 "dominant_theme": "período estable",
                 "theme_summary": "Mes de relativa calma astrológica. Buen momento para consolidar lo ganado.",
                 "life_areas_affected": [],
@@ -553,7 +607,7 @@ def build_monthly_timeline(
         ongoing = [t for t in month_transits
                    if t not in exact_this and t not in entering_this and t not in leaving_this]
 
-        # Intensidad ponderada por fase + orbe
+        # Intensidad ponderada por fase + orbe (se conserva en raw_intensity)
         weighted_total = 0.0
         for t in month_transits:
             if t in exact_this:
@@ -568,7 +622,11 @@ def build_monthly_timeline(
             weighted_total += t["score"] * phase_mult * orb_factor
 
         raw = round(weighted_total / max(len(month_transits), 1), 4)
-        intensity = min(10.0, round(raw, 2))
+        intensity = (
+            monthly_intensity_scores[month_key]
+            if monthly_intensity_scores is not None and month_key in monthly_intensity_scores
+            else min(10.0, round(raw, 2))
+        )
 
         # Tema dominante: ponderamos por THEME_WEIGHT (outer > Marte) + fase + score.
         # Sasportas, Forrest y Arroyo coinciden: los temas de un período los marcan
@@ -662,59 +720,87 @@ def find_key_events(
     start_date_str: str,
     end_date_str: str,
     orb_limit: float = 3.0,
+    residence: dict | None = None,
 ) -> list[dict]:
-    """Eclipses y lunaciones que tocan un cuerpo natal (orbe ≤ 3°)."""
-    from .mundane import find_eclipses
-
-    events: list[dict] = []
-    for ecl in find_eclipses(start_date_str, end_date_str):
-        longs = ecl.get("longitudes") or {}
-        sensitive = longs.get("Sol") if ecl.get("eclipse_type") == "solar" else longs.get("Luna")
-        if sensitive is None:
-            continue
-        kind = "eclipse_solar" if ecl.get("eclipse_type") == "solar" else "eclipse_lunar"
-        best: tuple[str, float] | None = None
-        for np in natal_planets:
-            orb = _min_hard_orb(float(sensitive), float(np["longitude"]))
-            if orb <= orb_limit and (best is None or orb < best[1]):
-                best = (str(np["name"]), round(orb, 3))
-        if best:
-            events.append({
-                "date": ecl["exact_date"],
-                "kind": kind,
-                "natal": best[0],
-                "orb": best[1],
-            })
+    """Eclipses y lunaciones exactas que tocan un cuerpo natal (orbe ≤ orb_limit)."""
+    from .mundane import _sol_eclipse_when_glob, _lun_eclipse_when
 
     start = datetime.fromisoformat(start_date_str)
     end = datetime.fromisoformat(end_date_str)
-    current = start
-    prev_elong: float | None = None
-    while current <= end:
-        jd = to_julian_day(current.year, current.month, current.day, 12.0)
-        sun = calc_planet_position(jd, PLANET_IDS["Sol"])
-        moon = calc_planet_position(jd, PLANET_IDS["Luna"])
-        if sun is not None and moon is not None:
-            elong = (moon["longitude"] - sun["longitude"]) % 360
-            if prev_elong is not None:
-                crossed_new = prev_elong > 300 and elong < 60
-                crossed_full = prev_elong < 180 <= elong
-                if crossed_new or crossed_full:
-                    sensitive = moon["longitude"]
-                    best = None
-                    for np in natal_planets:
-                        orb = _min_hard_orb(sensitive, float(np["longitude"]))
-                        if orb <= orb_limit and (best is None or orb < best[1]):
-                            best = (str(np["name"]), round(orb, 3))
-                    if best:
-                        events.append({
-                            "date": current.strftime("%Y-%m-%d"),
-                            "kind": "lunation",
-                            "natal": best[0],
-                            "orb": best[1],
-                        })
-            prev_elong = elong
-        current += timedelta(days=1)
+    jd_start = to_julian_day(start.year, start.month, start.day, 0.0)
+    jd_end = to_julian_day(end.year, end.month, end.day, 24.0)
+
+    events: list[dict] = []
+    eclipse_days: set[str] = set()
+    eclipse_jds: list[float] = []
+
+    for eclipse_type, next_fn in (("solar", _sol_eclipse_when_glob), ("lunar", _lun_eclipse_when)):
+        jd = jd_start
+        for _ in range(16):
+            try:
+                _retflag, tret = next_fn(jd)
+            except Exception:
+                break
+            eclipse_jd = float(tret[0])
+            if eclipse_jd > jd_end:
+                break
+
+            y, m, d, _ = swe.revjul(eclipse_jd)
+            exact_date = f"{int(y):04d}-{int(m):02d}-{int(d):02d}"
+            eclipse_days.add(exact_date)
+            eclipse_jds.append(eclipse_jd)
+
+            body_id = PLANET_IDS["Sol"] if eclipse_type == "solar" else PLANET_IDS["Luna"]
+            pos = calc_planet_position(eclipse_jd, body_id)
+            if pos is not None:
+                sensitive = float(pos["longitude"])
+                best: tuple[str, float] | None = None
+                for np in natal_planets:
+                    orb = _min_hard_orb(sensitive, float(np["longitude"]))
+                    if orb <= orb_limit and (best is None or orb < best[1]):
+                        best = (str(np["name"]), orb)
+                if best is not None:
+                    if residence is not None:
+                        vis, mag = eclipse_visibility(
+                            eclipse_type,
+                            eclipse_jd,
+                            float(residence["latitude"]),
+                            float(residence["longitude"]),
+                        )
+                    else:
+                        vis, mag = None, None
+                    events.append({
+                        "date": exact_date,
+                        "kind": "eclipse_solar" if eclipse_type == "solar" else "eclipse_lunar",
+                        "natal": best[0],
+                        "orb": round(best[1], 3),
+                        "visible": vis,
+                        "magnitude": mag,
+                    })
+
+            jd = eclipse_jd + 1.0
+
+    for lun_jd, _phase, moon_lon in find_lunations(jd_start, jd_end):
+        y, m, d, _ = swe.revjul(lun_jd)
+        iso = f"{int(y):04d}-{int(m):02d}-{int(d):02d}"
+        # Un eclipse no se repite como lunación
+        if iso in eclipse_days or any(abs(lun_jd - ejd) < 0.5 for ejd in eclipse_jds):
+            continue
+
+        best = None
+        for np in natal_planets:
+            orb = _min_hard_orb(moon_lon, float(np["longitude"]))
+            if orb <= orb_limit and (best is None or orb < best[1]):
+                best = (str(np["name"]), orb)
+        if best is not None:
+            events.append({
+                "date": iso,
+                "kind": "lunation",
+                "natal": best[0],
+                "orb": round(best[1], 3),
+                "visible": None,
+                "magnitude": None,
+            })
 
     events.sort(key=lambda e: e["date"])
     return events

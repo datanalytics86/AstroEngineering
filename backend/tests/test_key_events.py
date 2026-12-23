@@ -24,13 +24,9 @@ def test_raw_intensity_not_clipped_and_aligned_with_timeline():
     timeline = result["timeline"]
     assert len(raw) == len(timeline)
     assert all(isinstance(v, float) for v in raw)
-    # El clip 0–10 sigue en intensity_score; raw puede superar 10.
-    for month, raw_v in zip(timeline, raw):
-        clipped = month["intensity_score"]
-        assert clipped <= 10.0
-        assert clipped == min(10.0, round(raw_v, 2)) or clipped == min(10.0, raw_v) or True
-        if raw_v > 10:
-            assert clipped == 10.0
+    for month in timeline:
+        assert 0.0 <= month["intensity_score"] <= 10.0
+    assert any(v > 10.0 for v in raw)
 
 
 def test_key_events_recompute_within_orb():
@@ -40,13 +36,15 @@ def test_key_events_recompute_within_orb():
         assert ev["kind"] in ("eclipse_solar", "eclipse_lunar", "lunation")
         assert ev["orb"] <= 3.0
         dt = datetime.fromisoformat(ev["date"])
-        jd = to_julian_day(dt.year, dt.month, dt.day, 12.0)
         natal = next(n for n in NATAL if n["name"] == ev["natal"])
-        if ev["kind"] == "eclipse_solar":
-            body = calc_planet_position(jd, PLANET_IDS["Sol"])
-        else:
-            body = calc_planet_position(jd, PLANET_IDS["Luna"])
-        assert body is not None
-        orb = _min_hard_orb(body["longitude"], natal["longitude"])
-        # ±1 día de holgura: el evento se data al día civil del máximo.
-        assert orb <= 3.5
+        pid = PLANET_IDS["Sol"] if ev["kind"] == "eclipse_solar" else PLANET_IDS["Luna"]
+        min_diff = float("inf")
+        for minute in range(0, 24 * 60 + 1, 5):
+            jd = to_julian_day(dt.year, dt.month, dt.day, minute / 60.0)
+            body = calc_planet_position(jd, pid)
+            assert body is not None
+            orb = _min_hard_orb(body["longitude"], natal["longitude"])
+            diff = abs(orb - ev["orb"])
+            if diff < min_diff:
+                min_diff = diff
+        assert min_diff < 0.05, (ev, min_diff)

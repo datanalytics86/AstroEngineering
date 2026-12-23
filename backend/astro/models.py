@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field, StringConstraints, field_validator, model_validator
 from typing import Annotated, Literal, Optional
 from datetime import date
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .national import NATIONAL_CHART_IDS
 
@@ -45,12 +46,29 @@ class NatalPlanetIn(BaseModel):
     longitude: float = Field(ge=0, lt=360)
 
 
+class Residence(BaseModel):
+    """Ubicación y zona horaria de residencia para visibilidad local y fechas locales."""
+    latitude: float = Field(..., ge=-90, le=90)
+    longitude: float = Field(..., ge=-180, le=180)
+    tz_name: TzNameStr = Field(..., description="Zona horaria IANA de residencia, ej: America/Santiago")
+
+    @field_validator("tz_name")
+    @classmethod
+    def validate_tz_name(cls, v: str) -> str:
+        try:
+            ZoneInfo(v)
+        except (ZoneInfoNotFoundError, KeyError, ValueError) as exc:
+            raise ValueError(f"Zona horaria IANA inválida: {v}") from exc
+        return v
+
+
 class TransitRequest(BaseModel):
     natal_planets: list[NatalPlanetIn] = Field(..., min_length=1, max_length=20)
     start_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
     latitude: float = Field(..., ge=-90, le=90)
     longitude: float = Field(..., ge=-180, le=180)
+    residence: Optional[Residence] = None
 
     @model_validator(mode="after")
     def validate_date_range(self) -> "TransitRequest":
@@ -155,6 +173,12 @@ class ChartResponse(BaseModel):
     aspects: list[Aspect]
 
 
+class ExactPass(BaseModel):
+    utc: str
+    local_date: Optional[str] = None
+    retrograde: bool = False
+
+
 class TransitEvent(BaseModel):
     transit_planet: str
     transit_longitude: float
@@ -166,6 +190,7 @@ class TransitEvent(BaseModel):
     orb: float
     applying: bool
     exact_date: Optional[str] = None
+    exact_passes: list[ExactPass] = []
     enters_orb: str
     leaves_orb: str
     nature: str
@@ -213,11 +238,19 @@ class RetroPeriod(BaseModel):
     days: int
 
 
+class DailyLoad(BaseModel):
+    date: str
+    load: float
+    percentile: float
+
+
 class KeyEvent(BaseModel):
     date: str
     kind: Literal["eclipse_solar", "eclipse_lunar", "lunation"]
     natal: str
     orb: float
+    visible: Optional[bool] = None
+    magnitude: Optional[float] = None
 
 
 class TransitResponse(BaseModel):
@@ -226,6 +259,7 @@ class TransitResponse(BaseModel):
     exact_aspects_calendar: list[ExactAspectEvent]
     retro_periods: list[RetroPeriod] = []
     raw_intensity: list[float] = []
+    daily_load: list[DailyLoad] = []
     key_events: list[KeyEvent] = []
 
 

@@ -43,11 +43,21 @@ def transit_cache_key(
     end_date: str,
     lat: float,
     lon: float,
+    residence: dict | None = None,
 ) -> tuple:
     rounded = tuple(
         sorted((str(p.get("name", "")), round(float(p.get("longitude", 0.0)), 2)) for p in natal_planets)
     )
-    return (rounded, start_date, end_date, round(lat, 2), round(lon, 2))
+    res_key = (
+        (
+            round(float(residence["latitude"]), 3),
+            round(float(residence["longitude"]), 3),
+            str(residence["tz_name"]),
+        )
+        if residence
+        else None
+    )
+    return (rounded, start_date, end_date, round(lat, 2), round(lon, 2), res_key)
 
 
 transit_lru = LRUCache(maxsize=64)
