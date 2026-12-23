@@ -2,6 +2,7 @@
 Cálculo de carta natal con Swiss Ephemeris (pyswisseph).
 """
 
+from datetime import datetime, timedelta
 import logging
 import os
 import swisseph as swe
@@ -169,78 +170,53 @@ def calculate_natal_chart(birth_data: dict) -> dict:
 
 def calculate_solar_return(natal_sun_lon: float, year: int, lat: float, lon: float, tz_offset: float, name: str = "") -> dict:
     """
-    Calculate the solar return chart for the given year.
-    Finds the exact JD when the Sun returns to natal_sun_lon in `year`,
-    then computes a full natal chart for that moment at the birth location.
+    Calcula la carta del retorno solar para el año indicado.
+
+    Busca con `swe.solcross_ut` el instante exacto del primer retorno desde el
+    1 de enero a las 00:00 UT en que el Sol alcanza `natal_sun_lon % 360`,
+    usando Swiss Ephemeris con respaldo Moshier, y calcula la carta completa
+    para ese momento en la ubicación indicada.
+
+    Caso límite aceptado:
+        Al buscar siempre el primer retorno desde el 1 de enero a las 00:00 UT,
+        para personas nacidas muy cerca del 1 de enero (~280°–281° de longitud
+        solar) el cruce correspondiente al año puede haber ocurrido horas antes
+        del 1 de enero a las 00:00 UT, por lo que el retorno devuelto caerá el
+        1 de enero del año siguiente (`year + 1`).
     """
-    # Step 1: find rough crossing with 5-day scan
+    target_lon = natal_sun_lon % 360.0
     jd_start = swe.julday(year, 1, 1, 0.0)
-    jd_end   = swe.julday(year + 1, 3, 1, 0.0)
 
-    def sun_lon(jd: float) -> float:
-        for flags in (swe.FLG_SWIEPH | swe.FLG_SPEED, swe.FLG_MOSEPH | swe.FLG_SPEED):
-            try:
-                res, _ = swe.calc_ut(jd, swe.SUN, flags)
-                return res[0]
-            except Exception:
-                continue
-        raise RuntimeError("Cannot calculate sun position")
-
-    def circ_diff(jd: float) -> float:
-        d = (sun_lon(jd) - natal_sun_lon + 360) % 360
-        return d - 360 if d > 180 else d
-
-    # 5-day step scan to find the crossing window
-    prev_jd, prev_d = jd_start, circ_diff(jd_start)
-    window_a, window_b = jd_start, jd_start + 6
-    t = jd_start + 5.0
-    while t < jd_end:
-        d = circ_diff(t)
-        if prev_d * d <= 0:
-            window_a = max(jd_start, prev_jd - 1)
-            window_b = min(jd_end, t + 1)
+    sr_jd: float | None = None
+    for flags in (swe.FLG_SWIEPH, swe.FLG_MOSEPH):
+        try:
+            sr_jd = swe.solcross_ut(target_lon, jd_start, flags)
             break
-        prev_jd, prev_d = t, d
-        t += 5.0
+        except Exception:
+            continue
+    if sr_jd is None:
+        raise RuntimeError("No se pudo calcular el instante del retorno solar")
 
-    # Step 2: binary search within window
-    a, b = window_a, window_b
-    for _ in range(60):
-        mid = (a + b) / 2
-        d   = circ_diff(mid)
-        if abs(d) < 1e-7:
-            break
-        if d < 0:
-            a = mid
-        else:
-            b = mid
-    sr_jd = (a + b) / 2
+    # Convertir JD (UT) a datetime y redondear al minuto con timedelta para que
+    # el acarreo propague correctamente hora, día, mes y año (evita 24:00).
+    y_out, mo, day, hour_ut = swe.revjul(sr_jd)
+    ut_exact = datetime(int(y_out), int(mo), int(day)) + timedelta(hours=hour_ut)
+    ut_rounded = (ut_exact + timedelta(seconds=30)).replace(second=0, microsecond=0)
 
-    # Step 3: convert JD to calendar date/time (UT)
-    # swe.jdut1_to_utc returns (year, month, day, hour, minute, second)
-    y_out, mo, day, h_ut, m_ut, s_ut = swe.jdut1_to_utc(sr_jd, 1)
-    h_ut = int(h_ut)
-    m_ut = int(round(float(m_ut) + float(s_ut) / 60))
-    if m_ut >= 60:
-        h_ut += 1
-        m_ut -= 60
-
-    # Step 4: convert UT → local
-    h_loc_frac = h_ut + m_ut / 60.0 + tz_offset
-    h_loc = int(h_loc_frac) % 24
-    m_loc = int(round((h_loc_frac - int(h_loc_frac)) * 60)) % 60
+    local_exact = ut_rounded + timedelta(hours=tz_offset)
+    local_rounded = (local_exact + timedelta(seconds=30)).replace(second=0, microsecond=0)
 
     birth_data = {
         "name": name or f"Retorno Solar {year}",
-        "birth_date": f"{int(y_out)}-{int(mo):02d}-{int(day):02d}",
-        "birth_time": f"{h_ut:02d}:{m_ut:02d}",
-        "latitude":   lat,
-        "longitude":  lon,
-        "timezone_offset": 0,  # already in UT
+        "birth_date": ut_rounded.strftime("%Y-%m-%d"),
+        "birth_time": ut_rounded.strftime("%H:%M"),
+        "latitude": lat,
+        "longitude": lon,
+        "timezone_offset": 0,  # ya está expresado en UT
     }
     result = calculate_natal_chart(birth_data)
-    # Add metadata for display
+    # Metadatos para visualización
     result["sr_year"] = year
-    result["sr_local_time"] = f"{h_loc:02d}:{m_loc:02d}"
-    result["sr_ut_time"] = f"{h_ut:02d}:{m_ut:02d}"
+    result["sr_local_time"] = local_rounded.strftime("%H:%M")
+    result["sr_ut_time"] = ut_rounded.strftime("%H:%M")
     return result
