@@ -414,7 +414,9 @@ export default function BirthDataForm({
   });
   const [ianaZone, setIanaZone]     = useState<string | null>(null);
   const [tzLabel, setTzLabel]       = useState<string | null>(null);
-  const [timeUnknown, setTimeUnknown] = useState(false);
+  const [timeUnknown, setTimeUnknown] = useState(
+    () => typeof preset === "object" && preset !== null && preset.birth_time_known === false,
+  );
   const [geoResults, setGeoResults] = useState<PlaceHit[]>([]);
   const [geoLoading, setGeoLoading] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -579,13 +581,13 @@ export default function BirthDataForm({
     setForm({
       name:            data.name,
       birth_date:      data.birth_date,
-      birth_time:      data.birth_time,
+      birth_time:      data.birth_time || (data.birth_time_known === false ? "12:00" : ""),
       latitude:        String(data.latitude),
       longitude:       String(data.longitude),
       timezone_offset: String(data.timezone_offset),
       city_search:     cityLabel ?? data.city ?? "",
     });
-    setTimeUnknown(false);
+    setTimeUnknown(data.birth_time_known === false);
   }
 
   function einsteinPayload(): BirthData {
@@ -597,6 +599,7 @@ export default function BirthDataForm({
       longitude: parseFloat(DEMO_DATA.longitude),
       timezone_offset: parseFloat(DEMO_DATA.timezone_offset),
       city: DEMO_DATA.city_search,
+      birth_time_known: true,
     };
   }
 
@@ -638,14 +641,15 @@ export default function BirthDataForm({
     e.preventDefault();
     if (!form.name || !form.birth_date || !form.latitude || !form.longitude) return;
     onSubmit({
-      name:            form.name,
-      birth_date:      form.birth_date,
-      birth_time:      form.birth_time || "12:00",
-      latitude:        parseFloat(form.latitude),
-      longitude:       parseFloat(form.longitude),
-      timezone_offset: parseFloat(form.timezone_offset),
-      tz_name:         ianaZone || undefined,
-      city:            form.city_search.trim() || undefined,
+      name:             form.name,
+      birth_date:       form.birth_date,
+      birth_time:       form.birth_time || "12:00",
+      latitude:         parseFloat(form.latitude),
+      longitude:        parseFloat(form.longitude),
+      timezone_offset:  parseFloat(form.timezone_offset),
+      tz_name:          ianaZone || undefined,
+      city:             form.city_search.trim() || undefined,
+      birth_time_known: !timeUnknown,
     });
   }
 

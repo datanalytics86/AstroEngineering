@@ -9,6 +9,13 @@ export interface BirthData {
   timezone_offset: number;  // UTC offset en horas, ej: -4
   tz_name?: string;         // IANA, p.ej. America/Santiago
   city?: string;            // etiqueta humana del lugar (para PDF / portada)
+  birth_time_known?: boolean; // si falta, se asume hora conocida
+}
+
+export interface Residence {
+  latitude: number;
+  longitude: number;
+  tz_name: string;          // IANA, p.ej. America/Santiago
 }
 
 export interface PlaceHit {
@@ -24,11 +31,12 @@ export interface PlaceHit {
 }
 
 export interface TransitRequest {
-  natal_planets: PlanetPosition[];
+  natal_planets: Pick<PlanetPosition, "name" | "longitude">[];
   start_date: string;       // "YYYY-MM-DD"
   end_date: string;         // "YYYY-MM-DD"
   latitude: number;
   longitude: number;
+  residence?: Residence;
 }
 
 export interface SolarReturnRequest {
@@ -104,6 +112,12 @@ export type ImportanceLevel = "crítica" | "alta" | "media" | "baja";
 export type NatureType = "armonioso" | "tenso" | "neutro" | "menor";
 export type InterpNature = "constructivo" | "desafiante" | "transformador" | "expansivo";
 
+export interface ExactPass {
+  utc: string;                // "YYYY-MM-DDTHH:MM:SSZ"
+  local_date: string | null;  // "YYYY-MM-DD" o null si no hay residencia
+  retrograde: boolean;
+}
+
 export interface TransitEvent {
   transit_planet: string;
   transit_longitude: number;
@@ -115,6 +129,7 @@ export interface TransitEvent {
   orb: number;
   applying: boolean;
   exact_date: string | null;  // ISO 8601
+  exact_passes?: ExactPass[];
   enters_orb: string;         // "YYYY-MM-DD"
   leaves_orb: string;         // "YYYY-MM-DD"
   nature: NatureType;
@@ -265,11 +280,19 @@ export interface RetroPeriod {
   days: number;
 }
 
+export interface DailyLoad {
+  date: string;               // "YYYY-MM-DD"
+  load: number;
+  percentile: number;         // 0-100 con un decimal
+}
+
 export interface KeyEvent {
   date: string;
   kind: "eclipse_solar" | "eclipse_lunar" | "lunation";
   natal: string;
   orb: number;
+  visible?: boolean | null;
+  magnitude?: number | null;
 }
 
 export interface TransitResponse {
@@ -278,6 +301,7 @@ export interface TransitResponse {
   exact_aspects_calendar: ExactAspectEvent[];
   retro_periods?: RetroPeriod[];
   raw_intensity?: number[];
+  daily_load?: DailyLoad[];
   key_events?: KeyEvent[];
 }
 

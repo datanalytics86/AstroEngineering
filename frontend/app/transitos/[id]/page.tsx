@@ -14,6 +14,7 @@ import type {
 } from "@/lib/types";
 import { loadChart, loadYearTransits, saveYearTransits } from "@/lib/storage";
 import { postWithWakingRetry } from "@/lib/api-fetch";
+import { natalPointsForTransits } from "@/lib/natal-points";
 import { ASPECT_COLORS, IMPORTANCE_COLORS } from "@/lib/zodiac-utils";
 import { generateMonthBrief, generateYearBrief } from "@/lib/brief-summary";
 import type { BriefInfluence } from "@/lib/brief-summary";
@@ -495,7 +496,7 @@ export default function TransitosPage() {
         const res = await postWithWakingRetry(
           "/api/transits",
           {
-            natal_planets: chart.planets,
+            natal_planets: natalPointsForTransits(chart, birthData),
             start_date,
             end_date,
             latitude:      birthData.latitude,
