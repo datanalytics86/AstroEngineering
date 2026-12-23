@@ -27,7 +27,7 @@ FILES = {
     },
 }
 
-BASE = "https://raw.githubusercontent.com/aloistr/swisseph/master/ephe"
+BASE = "https://raw.githubusercontent.com/aloistr/swisseph/cae9ecd4b201544d85e411aced17660932514d43/ephe"
 
 
 def _sha256(path: str) -> str:
