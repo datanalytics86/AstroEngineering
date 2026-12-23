@@ -206,37 +206,81 @@ export function buildYearMapV2(opts: {
     };
   });
 
-  const keyDates: YearMapKeyDate[] = [];
+  const MAX_KEY_DATES = 24;
+  const eclipseDates: YearMapKeyDate[] = [];
+  const scoredDates: { item: YearMapKeyDate; score: number }[] = [];
+
   for (const ev of opts.transits.current_transits || []) {
-    if (!ev.exact_date) continue;
+    // Si exact_passes viene informado (contrato nuevo), una entrada por pasada (vacío = ninguna).
+    // Si no viene (respuestas antiguas guardadas), respalda con exact_date si existe.
+    const passDates: string[] = Array.isArray(ev.exact_passes)
+      ? ev.exact_passes
+          .map((p) => (p.local_date && p.local_date.length > 0 ? p.local_date : p.utc?.slice(0, 10) || ""))
+          .filter((d) => d.length > 0)
+      : ev.exact_date
+        ? [ev.exact_date.slice(0, 10)]
+        : [];
+    if (passDates.length === 0) continue;
+
     const topics = groupTransitsByTopic([], [ev], opts.lang).map((g) => g.topicId);
-    keyDates.push({
-      date: ev.exact_date.slice(0, 10),
-      endDate: ev.leaves_orb?.slice(0, 10),
-      title:
-        opts.lang === "en"
-          ? `${ev.transit_planet} to ${ev.natal_planet}`
-          : `${ev.transit_planet} a ${ev.natal_planet}`,
-      areas: topics.slice(0, 3),
-      tone: ev.nature === "tenso" ? "tenso" : ev.nature === "armonioso" ? "armonico" : "neutro",
-      technical: { transit: ev.transit_planet, aspect: ev.aspect_name, natal: ev.natal_planet },
-    });
+    const title =
+      opts.lang === "en"
+        ? `${ev.transit_planet} to ${ev.natal_planet}`
+        : `${ev.transit_planet} a ${ev.natal_planet}`;
+    const tone: YearMapKeyDate["tone"] =
+      ev.nature === "tenso" ? "tenso" : ev.nature === "armonioso" ? "armonico" : "neutro";
+    const endDate = ev.leaves_orb?.slice(0, 10);
+    const score = ev.score ?? 0;
+
+    for (const date of passDates) {
+      scoredDates.push({
+        score,
+        item: {
+          date,
+          endDate,
+          title,
+          areas: topics.slice(0, 3),
+          tone,
+          technical: { transit: ev.transit_planet, aspect: ev.aspect_name, natal: ev.natal_planet },
+        },
+      });
+    }
   }
+
   for (const ke of (opts.transits.key_events || []) as KeyEvent[]) {
-    keyDates.push({
+    const item: YearMapKeyDate = {
       date: ke.date,
       title: ke.kind.replace("_", " "),
       areas: [],
       tone: "neutro",
       technical: { transit: ke.kind, aspect: "aspect", natal: ke.natal },
-    });
+    };
+    if (ke.kind === "eclipse_solar" || ke.kind === "eclipse_lunar") {
+      eclipseDates.push(item);
+    } else {
+      scoredDates.push({
+        score: Math.max(0, 3 - (ke.orb ?? 3)),
+        item,
+      });
+    }
   }
+
+  scoredDates.sort(
+    (a, b) =>
+      b.score - a.score || (a.item.date < b.item.date ? -1 : a.item.date > b.item.date ? 1 : 0),
+  );
+
+  const remaining = Math.max(0, MAX_KEY_DATES - eclipseDates.length);
+  const keyDates: YearMapKeyDate[] = [
+    ...eclipseDates.slice(0, MAX_KEY_DATES),
+    ...scoredDates.slice(0, remaining).map((s) => s.item),
+  ].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
   return {
     window: { start: opts.months[0], end: opts.months[opts.months.length - 1], kind: opts.kind },
     climateMode: "relative",
     months,
-    keyDates: keyDates.slice(0, 24),
+    keyDates,
     currentMonthKey: opts.currentMonthKey,
   };
 }

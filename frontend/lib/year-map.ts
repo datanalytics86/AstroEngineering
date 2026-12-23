@@ -768,7 +768,7 @@ function eventsForMonth(transits: TransitResponse | null, key: string): TransitE
   const seen = new Set<string>();
   const all = [...fromTimeline, ...fromCurrent];
   return all.filter((e) => {
-    const id = `${e.transit_planet}|${e.aspect_name}|${e.natal_planet}|${e.exact_date}`;
+    const id = `${e.transit_planet}|${e.aspect_name}|${e.natal_planet}|${e.exact_date ?? e.enters_orb ?? ""}`;
     if (seen.has(id)) return false;
     seen.add(id);
     return true;

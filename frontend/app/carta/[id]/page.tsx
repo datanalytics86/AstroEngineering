@@ -11,6 +11,7 @@ import {
   loadSolarReturn,
 } from "@/lib/storage";
 import { postWithWakingRetry } from "@/lib/api-fetch";
+import { natalPointsForTransits } from "@/lib/natal-points";
 import ChartWheel from "@/components/ChartWheel";
 import InterpretationModal from "@/components/InterpretationModal";
 import PlanetPositions from "@/components/PlanetPositions";
@@ -237,7 +238,7 @@ export default function CartaPage() {
       const res = await postWithWakingRetry(
         "/api/transits",
         {
-          natal_planets: chart.planets,
+          natal_planets: natalPointsForTransits(chart, birthData),
           start_date: startDate,
           end_date: endDate,
           latitude: birthData.latitude,

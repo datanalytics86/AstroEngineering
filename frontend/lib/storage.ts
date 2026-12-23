@@ -57,9 +57,12 @@ export function loadTransits(id: string): TransitResponse | null {
   }
 }
 
-// Tránsitos cacheados por año calendario — clave: astro_transit_{id}_{year}
+// Tránsitos cacheados por año calendario — clave: astro_transit_v3:{id}_{year}
+// Caché v3: invalida respuestas anteriores al incluir ángulos, pasadas múltiples y percentiles calibrados.
+const TRANSIT_YEAR_VERSION = "v3:";
+
 export function saveYearTransits(id: string, year: number, transits: TransitResponse): void {
-  const key = `${PREFIX_TRANSIT}v2:${id}_${year}`;
+  const key = `${PREFIX_TRANSIT}${TRANSIT_YEAR_VERSION}${id}_${year}`;
   try {
     localStorage.setItem(key, JSON.stringify(transits));
   } catch {
@@ -70,7 +73,7 @@ export function saveYearTransits(id: string, year: number, transits: TransitResp
 
 export function loadYearTransits(id: string, year: number): TransitResponse | null {
   try {
-    const str = localStorage.getItem(`${PREFIX_TRANSIT}v2:${id}_${year}`);
+    const str = localStorage.getItem(`${PREFIX_TRANSIT}${TRANSIT_YEAR_VERSION}${id}_${year}`);
     return str ? JSON.parse(str) : null;
   } catch {
     return null;
@@ -78,8 +81,10 @@ export function loadYearTransits(id: string, year: number): TransitResponse | nu
 }
 
 // ── Solar Return ──────────────────────────────────────────────────────────────
+// Caché v2: invalida retornos solares antiguos calculados antes de corregir E1.
 
-const PREFIX_SR = "astro_sr_";
+const PREFIX_SR_BASE = "astro_sr_";
+const PREFIX_SR = `${PREFIX_SR_BASE}v2:`;
 
 export function saveSolarReturn(id: string, chart: ChartResponse): void {
   try {
@@ -179,9 +184,26 @@ export interface SavedChartMeta {
   hasTransits: boolean;
 }
 
+function isTransitKeyForChart(key: string, id: string): boolean {
+  if (!key.startsWith(PREFIX_TRANSIT)) return false;
+  const rest = key.slice(PREFIX_TRANSIT.length);
+  // Cubre claves sin versión ("astro_transit_{id}") y versionadas ("astro_transit_v2:{id}_{año}", "v3:", etc.)
+  const unversioned = rest.replace(/^v\d+:/, "");
+  return unversioned === id || unversioned.startsWith(`${id}_`);
+}
+
+function isSolarReturnKeyForChart(key: string, id: string): boolean {
+  if (!key.startsWith(PREFIX_SR_BASE)) return false;
+  const rest = key.slice(PREFIX_SR_BASE.length);
+  // Cubre claves antiguas ("astro_sr_{id}") y versionadas ("astro_sr_v2:{id}" o "astro_sr_v2_{id}")
+  const unversioned = rest.replace(/^v\d+[:_]/, "");
+  return unversioned === id || unversioned.startsWith(`${id}_`);
+}
+
 export function listCharts(): SavedChartMeta[] {
   try {
-    const ids = Object.keys(localStorage)
+    const keys = Object.keys(localStorage);
+    const ids = keys
       .filter((k) => k.startsWith(PREFIX_CHART))
       .map((k) => k.slice(PREFIX_CHART.length));
 
@@ -197,7 +219,11 @@ export function listCharts(): SavedChartMeta[] {
             birth_date: chart.birth_date,
             birth_time: chart.birth_time,
             ascendant: chart.ascendant.sign,
-            hasTransits: Object.keys(localStorage).some((k) => k.startsWith(PREFIX_TRANSIT + id)),
+            hasTransits: keys.some(
+              (k) =>
+                k === PREFIX_TRANSIT + id ||
+                k.startsWith(`${PREFIX_TRANSIT}${TRANSIT_YEAR_VERSION}${id}_`),
+            ),
           };
         } catch {
           return null;
@@ -213,7 +239,7 @@ export function deleteChart(id: string): void {
   localStorage.removeItem(PREFIX_CHART + id);
   localStorage.removeItem(PREFIX_BIRTH + id);
   Object.keys(localStorage)
-    .filter((k) => k.startsWith(PREFIX_TRANSIT + id))
+    .filter((k) => isTransitKeyForChart(k, id) || isSolarReturnKeyForChart(k, id))
     .forEach((k) => localStorage.removeItem(k));
 }
 
@@ -251,6 +277,7 @@ function pruneStorage(): void {
       k.startsWith(PREFIX_CHART) ||
       k.startsWith(PREFIX_TRANSIT) ||
       k.startsWith(PREFIX_BIRTH) ||
+      k.startsWith(PREFIX_SR_BASE) ||
       k.startsWith(PREFIX_PRO)
   );
   // Eliminar las 5 entradas más antiguas

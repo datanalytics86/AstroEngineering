@@ -317,7 +317,7 @@ export const es = {
   "chart.pro.intensity.cta_note": "Un cálculo llena el gráfico y el preview por área.",
   "chart.pro.intensity.aria": "Gráfico de intensidad personal con {n} meses",
   "chart.pro.intensity.explain":
-    "Lectura del año, no predicción absoluta. Los picos piden margen; los valles, integración.",
+    "Escala relativa de 0 a 10: un 10 significa un mes más intenso que casi todos los meses de una población de referencia. Los picos piden margen; los valles, integración.",
   "chart.pro.transits_empty":
     "Cuando el año esté calculado, aquí ves qué áreas se activan.",
   "chart.pro.year.error": "No se pudo calcular el año. Inténtalo de nuevo.",

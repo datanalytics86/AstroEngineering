@@ -54,4 +54,83 @@ describe("YearMapContent v2", () => {
     expect(map.climateMode).toBe("relative");
     expect(map.months.some((m) => m.climate === "apretado")).toBe(true);
   });
+
+  it("omite eventos con exact_passes vacío y respalda local_date nulo con la fecha UTC", () => {
+    const months = Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, "0")}`);
+    const transits: TransitResponse = {
+      current_transits: [
+        {
+          transit_planet: "Saturno",
+          transit_longitude: 0,
+          transit_sign: "Aries",
+          natal_planet: "Sol",
+          natal_longitude: 0,
+          aspect_name: "Cuadratura",
+          orb: 0.5,
+          applying: true,
+          exact_date: null,
+          exact_passes: [],
+          enters_orb: "2027-01-01",
+          leaves_orb: "2027-02-01",
+          nature: "tenso",
+          importance: "alta",
+          score: 80,
+        },
+        {
+          transit_planet: "Júpiter",
+          transit_longitude: 0,
+          transit_sign: "Leo",
+          natal_planet: "Luna",
+          natal_longitude: 0,
+          aspect_name: "Trígono",
+          orb: 0.2,
+          applying: true,
+          exact_date: "2027-03-10T01:30:00Z",
+          exact_passes: [{ utc: "2027-03-10T01:30:00Z", local_date: null, retrograde: false }],
+          enters_orb: "2027-03-01",
+          leaves_orb: "2027-03-20",
+          nature: "armonioso",
+          importance: "media",
+          score: 40,
+        },
+        {
+          // Evento legado sin exact_passes: debe respaldarse con exact_date
+          transit_planet: "Urano",
+          transit_longitude: 0,
+          transit_sign: "Géminis",
+          natal_planet: "Venus",
+          natal_longitude: 0,
+          aspect_name: "Sextil",
+          orb: 0.1,
+          applying: true,
+          exact_date: "2027-05-04T12:00:00Z",
+          enters_orb: "2027-04-20",
+          leaves_orb: "2027-05-20",
+          nature: "armonioso",
+          importance: "alta",
+          score: 60,
+        },
+      ],
+      timeline: months.map((month) => ({
+        month,
+        transits_active: [],
+        intensity_score: 5,
+        dominant_theme: "",
+        theme_summary: "",
+        life_areas_affected: [],
+      })),
+      exact_aspects_calendar: [],
+      raw_intensity: months.map((_, i) => i),
+      key_events: [
+        { date: "2027-04-06", kind: "lunation", natal: "Sol", orb: 0.4, visible: null, magnitude: null },
+      ],
+    };
+
+    const map = buildYearMapV2({ transits, months, kind: "calendar", lang: "es", currentMonthKey: "2027-01" });
+    expect(map.keyDates.map((k) => [k.date, k.technical?.transit])).toEqual([
+      ["2027-03-10", "Júpiter"],
+      ["2027-04-06", "lunation"],
+      ["2027-05-04", "Urano"],
+    ]);
+  });
 });

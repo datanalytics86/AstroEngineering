@@ -5,6 +5,7 @@ import { getStore } from "@/lib/db/store";
 import { buildYearMapV2 } from "@/lib/pro/build-year-map";
 import { nextCalendarWindow, rangeForWindow, rollingWindow } from "@/lib/pro/window";
 import { proxyHeaders } from "@/lib/backend-proxy";
+import { natalPointsForTransits } from "@/lib/natal-points";
 import { backendUrl } from "@/lib/site";
 import type { BirthData, ChartResponse, TransitResponse } from "@/lib/types";
 import type { YearMapContentV2 } from "@/lib/pro/build-year-map";
@@ -51,7 +52,7 @@ export async function loadYearMapForCustomer(
     method: "POST",
     headers,
     body: JSON.stringify({
-      natal_planets: natal.planets,
+      natal_planets: natalPointsForTransits(natal, birth),
       start_date: range.start_date,
       end_date: range.end_date,
       latitude: birth.latitude,
