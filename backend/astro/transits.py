@@ -596,9 +596,16 @@ def build_monthly_timeline(
             raw_intensity.append(0.0)
             continue
 
-        # Clasificar por fase
-        exact_this = [t for t in month_transits
-                      if t.get("exact_date") and t["exact_date"][:7] == month_key]
+        # Clasificar por fase: un tránsito es exacto en el mes si cualquiera de sus
+        # pasadas exactas (por UTC) cae en month_key.
+        def _is_exact_in_month(t: dict, mk: str) -> bool:
+            passes = t.get("exact_passes")
+            if passes:
+                return any((p.get("utc") or "")[:7] == mk for p in passes)
+            exact_date = t.get("exact_date")
+            return bool(exact_date and exact_date[:7] == mk)
+
+        exact_this = [t for t in month_transits if _is_exact_in_month(t, month_key)]
         entering_this = [t for t in month_transits
                          if t["enters_orb"][:7] == month_key and t not in exact_this]
         leaving_this = [t for t in month_transits

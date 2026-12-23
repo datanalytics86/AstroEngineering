@@ -48,3 +48,44 @@ def test_key_events_recompute_within_orb():
             if diff < min_diff:
                 min_diff = diff
         assert min_diff < 0.05, (ev, min_diff)
+
+
+def test_build_monthly_timeline_exact_this_usa_exact_passes():
+    from astro.transits import build_monthly_timeline
+
+    result = calculate_transit_timeline(
+        natal_planets=[{"name": "Sol", "longitude": 159.5}],
+        start_date_str="2026-12-23",
+        end_date_str="2027-06-23",
+        lat=0.0,
+        lon=0.0,
+    )
+    mars = [
+        e for e in result["current_transits"]
+        if e["transit_planet"] == "Marte" and e["aspect_name"] == "Conjunción"
+    ]
+    assert len(mars) == 2
+
+    tl, raw = build_monthly_timeline(
+        mars,
+        datetime.fromisoformat("2026-12-23"),
+        datetime.fromisoformat("2027-06-23"),
+    )
+    raw_by_month = {m["month"]: r for m, r in zip(tl, raw)}
+
+    first_event = next(e for e in mars if e["enters_orb"] == "2026-12-23")
+    second_event = next(e for e in mars if e["enters_orb"] == "2027-05-31")
+
+    def expected_raw(ev: dict, phase_mult: float) -> float:
+        orb_factor = max(0.4, 1.2 - ev["orb"] * 0.15)
+        return round(ev["score"] * phase_mult * orb_factor, 4)
+
+    # Diciembre y enero pertenecen al primer evento (2 pasadas) y ambos usan 1.8×
+    assert raw_by_month["2026-12"] == expected_raw(first_event, 1.8)
+    assert raw_by_month["2027-01"] == expected_raw(first_event, 1.8)
+    # Junio pertenece al segundo evento y usa 1.8×
+    assert raw_by_month["2027-06"] == expected_raw(second_event, 1.8)
+    # Meses sin pasada exacta no reciben 1.8×
+    assert raw_by_month["2027-02"] == expected_raw(first_event, 0.8)
+    assert raw_by_month["2027-05"] == expected_raw(second_event, 1.4)
+
