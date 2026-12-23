@@ -19,6 +19,7 @@ function fromBase64Url(raw: string): string {
 }
 
 export function encodeSharePayload(data: BirthData): string {
+  const knownFlag = data.birth_time_known === false ? "0" : "1";
   const compact = [
     data.name,
     data.birth_date,
@@ -27,6 +28,7 @@ export function encodeSharePayload(data: BirthData): string {
     String(data.longitude),
     String(data.timezone_offset),
     data.city ?? "",
+    knownFlag,
   ].join("|");
   return toBase64Url(compact);
 }
@@ -34,7 +36,7 @@ export function encodeSharePayload(data: BirthData): string {
 export function decodeSharePayload(raw: string): BirthData | null {
   try {
     const compact = fromBase64Url(raw);
-    const [name, birth_date, birth_time, lat, lng, tz, city] = compact.split("|");
+    const [name, birth_date, birth_time, lat, lng, tz, city, known] = compact.split("|");
     const latitude = Number(lat);
     const longitude = Number(lng);
     const timezone_offset = Number(tz);
@@ -49,6 +51,8 @@ export function decodeSharePayload(raw: string): BirthData | null {
       longitude,
       timezone_offset: Number.isFinite(timezone_offset) ? timezone_offset : 0,
       city: city || undefined,
+      // Enlaces antiguos (7 campos, sin bandera) se tratan como hora conocida.
+      birth_time_known: known === "0" ? false : true,
     };
   } catch {
     return null;
