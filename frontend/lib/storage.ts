@@ -1,4 +1,5 @@
 import type { ChartResponse, BirthData, TransitResponse, MundaneResponse, CalendarResponse } from "./types";
+import type { SavedResidence } from "./semester";
 
 const PREFIX_CHART   = "astro_chart_";
 const PREFIX_TRANSIT = "astro_transit_";
@@ -282,4 +283,35 @@ function pruneStorage(): void {
   );
   // Eliminar las 5 entradas más antiguas
   keys.slice(0, 5).forEach((k) => localStorage.removeItem(k));
+}
+
+// ── Residencia y semestre (SPEC-004 §5.5 — esqueletos de Fase 0, A2 implementa) ──
+
+export interface SemesterCacheKey {
+  start_date: string;
+  end_date: string;
+  tz_name: string | null;
+}
+
+export function saveResidence(_id: string, _residence: SavedResidence): void {
+  throw new Error("pendiente");
+}
+
+export function loadResidence(_id: string): SavedResidence | null {
+  throw new Error("pendiente");
+}
+
+export function saveSemester(
+  _id: string,
+  _key: SemesterCacheKey,
+  _data: TransitResponse,
+): void {
+  throw new Error("pendiente");
+}
+
+export function loadSemester(
+  _id: string,
+  _key: SemesterCacheKey,
+): TransitResponse | null {
+  throw new Error("pendiente");
 }

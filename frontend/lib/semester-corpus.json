@@ -1,0 +1,519 @@
+{
+ "version": 1,
+ "contactos": {
+  "Sol": {
+   "roce": {
+    "es": {
+     "efecto": "choque de voluntades",
+     "consejo": "No fuerces la discusión"
+    },
+    "en": {
+     "efecto": "a clash of wills",
+     "consejo": "Don't force the argument"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "más confianza y visibilidad",
+     "consejo": "Muéstrate y pide lo que necesitas"
+    },
+    "en": {
+     "efecto": "more confidence and visibility",
+     "consejo": "Step forward and ask for what you need"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "todo pasa por ti",
+     "consejo": "Elige una sola prioridad"
+    },
+    "en": {
+     "efecto": "everything runs through you",
+     "consejo": "Choose a single priority"
+    }
+   }
+  },
+  "Luna": {
+   "roce": {
+    "es": {
+     "efecto": "ánimo revuelto y tensión en casa",
+     "consejo": "Baja el ritmo en casa"
+    },
+    "en": {
+     "efecto": "unsettled mood and tension at home",
+     "consejo": "Slow things down at home"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "calma y buen ambiente en casa",
+     "consejo": "Resuelve los pendientes de la casa"
+    },
+    "en": {
+     "efecto": "calm and a good mood at home",
+     "consejo": "Sort out what is pending at home"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "emociones a flor de piel",
+     "consejo": "Escucha antes de reaccionar"
+    },
+    "en": {
+     "efecto": "feelings close to the surface",
+     "consejo": "Listen before you react"
+    }
+   }
+  },
+  "Mercurio": {
+   "roce": {
+    "es": {
+     "efecto": "malentendidos y respuestas apuradas",
+     "consejo": "Confirma por escrito"
+    },
+    "en": {
+     "efecto": "misunderstandings and rushed replies",
+     "consejo": "Confirm it in writing"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "ideas claras y buenas conversaciones",
+     "consejo": "Ten la conversación pendiente"
+    },
+    "en": {
+     "efecto": "clear ideas and good conversations",
+     "consejo": "Have the conversation you've put off"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "muchos mensajes y trámites",
+     "consejo": "Ordena tus papeles y pendientes"
+    },
+    "en": {
+     "efecto": "plenty of messages and paperwork",
+     "consejo": "Put your papers and to-dos in order"
+    }
+   }
+  },
+  "Venus": {
+   "roce": {
+    "es": {
+     "efecto": "roces con tu gente cercana",
+     "consejo": "Cuida el tono con los tuyos"
+    },
+    "en": {
+     "efecto": "friction with people close to you",
+     "consejo": "Mind your tone with your people"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "cercanía y buenos acuerdos",
+     "consejo": "Acércate a quien te importa"
+    },
+    "en": {
+     "efecto": "closeness and good agreements",
+     "consejo": "Reach out to someone who matters"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "los vínculos piden atención",
+     "consejo": "Dedica tiempo a una relación"
+    },
+    "en": {
+     "efecto": "relationships ask for attention",
+     "consejo": "Make time for one relationship"
+    }
+   }
+  },
+  "Marte": {
+   "roce": {
+    "es": {
+     "efecto": "impaciencia y choques",
+     "consejo": "Espera un día antes de responder"
+    },
+    "en": {
+     "efecto": "impatience and clashes",
+     "consejo": "Wait a day before you reply"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "energía para avanzar",
+     "consejo": "Buen momento para partir algo"
+    },
+    "en": {
+     "efecto": "energy to move ahead",
+     "consejo": "A good time to start something"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "mucha energía y poca paciencia",
+     "consejo": "Pon la energía en una sola tarea"
+    },
+    "en": {
+     "efecto": "lots of energy, little patience",
+     "consejo": "Put your energy into one task"
+    }
+   }
+  },
+  "Júpiter": {
+   "roce": {
+    "es": {
+     "efecto": "ganas de exagerar",
+     "consejo": "No gastes ni prometas de más"
+    },
+    "en": {
+     "efecto": "an urge to overdo it",
+     "consejo": "Don't overspend or overpromise"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "puertas que se abren",
+     "consejo": "Pide, postula o negocia"
+    },
+    "en": {
+     "efecto": "doors that open",
+     "consejo": "Ask, apply or negotiate"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "ganas de crecer",
+     "consejo": "Revisa tus números antes de crecer"
+    },
+    "en": {
+     "efecto": "an urge to grow",
+     "consejo": "Check your numbers before you grow"
+    }
+   }
+  },
+  "Saturno": {
+   "roce": {
+    "es": {
+     "efecto": "trabas y más carga de trabajo",
+     "consejo": "Deja holgura en los plazos"
+    },
+    "en": {
+     "efecto": "obstacles and a heavier workload",
+     "consejo": "Leave slack in your deadlines"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "orden y constancia",
+     "consejo": "Cierra lo que está a medias"
+    },
+    "en": {
+     "efecto": "order and steady progress",
+     "consejo": "Finish what is half done"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "más responsabilidad",
+     "consejo": "Toma solo lo que puedas cumplir"
+    },
+    "en": {
+     "efecto": "more responsibility",
+     "consejo": "Take on only what you can deliver"
+    }
+   }
+  },
+  "Urano": {
+   "roce": {
+    "es": {
+     "efecto": "cambios que no pediste",
+     "consejo": "Ten listo un plan B"
+    },
+    "en": {
+     "efecto": "changes you didn't ask for",
+     "consejo": "Have a plan B ready"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "novedades que ayudan",
+     "consejo": "Prueba algo distinto"
+    },
+    "en": {
+     "efecto": "news that helps",
+     "consejo": "Try something different"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "ganas de romper la rutina",
+     "consejo": "Cambia una cosa, no todas"
+    },
+    "en": {
+     "efecto": "an urge to break the routine",
+     "consejo": "Change one thing, not everything"
+    }
+   }
+  },
+  "Neptuno": {
+   "roce": {
+    "es": {
+     "efecto": "poca claridad",
+     "consejo": "Aclara las dudas antes de comprometerte"
+    },
+    "en": {
+     "efecto": "little clarity",
+     "consejo": "Clear up doubts before you commit"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "intuición y creatividad",
+     "consejo": "Deja espacio para crear"
+    },
+    "en": {
+     "efecto": "intuition and creativity",
+     "consejo": "Leave room to create"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "límites borrosos",
+     "consejo": "Pide una segunda opinión"
+    },
+    "en": {
+     "efecto": "blurred limits",
+     "consejo": "Ask for a second opinion"
+    }
+   }
+  },
+  "Plutón": {
+   "roce": {
+    "es": {
+     "efecto": "luchas de poder",
+     "consejo": "Evita medir fuerzas"
+    },
+    "en": {
+     "efecto": "power struggles",
+     "consejo": "Avoid a test of strength"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "capacidad de rehacer las cosas",
+     "consejo": "Suelta lo que ya no sirve"
+    },
+    "en": {
+     "efecto": "the ability to rebuild things",
+     "consejo": "Let go of what no longer works"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "un cambio profundo en marcha",
+     "consejo": "Avanza por etapas"
+    },
+    "en": {
+     "efecto": "a deep change under way",
+     "consejo": "Move in stages"
+    }
+   }
+  },
+  "Ascendente": {
+   "roce": {
+    "es": {
+     "efecto": "roces en el trato con otros",
+     "consejo": "Explica tus límites con calma"
+    },
+    "en": {
+     "efecto": "friction in how you deal with others",
+     "consejo": "Explain your limits calmly"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "buena llegada con los demás",
+     "consejo": "Preséntate y conoce gente"
+    },
+    "en": {
+     "efecto": "an easy rapport with others",
+     "consejo": "Introduce yourself and meet people"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "una etapa nueva en cómo te presentas",
+     "consejo": "Decide cómo quieres mostrarte"
+    },
+    "en": {
+     "efecto": "a new stage in how you come across",
+     "consejo": "Decide how you want to come across"
+    }
+   }
+  },
+  "MC": {
+   "roce": {
+    "es": {
+     "efecto": "presión por tus metas",
+     "consejo": "Acuerda expectativas en el trabajo"
+    },
+    "en": {
+     "efecto": "pressure over your goals",
+     "consejo": "Agree on expectations at work"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "efecto": "reconocimiento en el trabajo",
+     "consejo": "Muestra tus resultados"
+    },
+    "en": {
+     "efecto": "recognition at work",
+     "consejo": "Show your results"
+    }
+   },
+   "foco": {
+    "es": {
+     "efecto": "tu carrera queda a la vista",
+     "consejo": "Define tu próximo paso profesional"
+    },
+    "en": {
+     "efecto": "your career is on display",
+     "consejo": "Define your next career step"
+    }
+   }
+  }
+ },
+ "fondo": {
+  "Saturno": {
+   "roce": {
+    "es": {
+     "titulo": "Meses de exigencia",
+     "consejo": "Prioriza y pide ayuda a tiempo"
+    },
+    "en": {
+     "titulo": "Demanding months",
+     "consejo": "Prioritise and ask for help early"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "titulo": "Meses para construir",
+     "consejo": "Avanza un poco cada semana"
+    },
+    "en": {
+     "titulo": "Months to build",
+     "consejo": "Make a little progress every week"
+    }
+   },
+   "foco": {
+    "es": {
+     "titulo": "Meses para tomar una decisión seria",
+     "consejo": "Define qué vas a sostener"
+    },
+    "en": {
+     "titulo": "Months to make a serious decision",
+     "consejo": "Decide what you will stand by"
+    }
+   }
+  },
+  "Urano": {
+   "roce": {
+    "es": {
+     "titulo": "Meses de cambios bruscos",
+     "consejo": "Mantén margen para improvisar"
+    },
+    "en": {
+     "titulo": "Months of sudden change",
+     "consejo": "Keep some room to improvise"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "titulo": "Meses para renovar",
+     "consejo": "Haz el cambio que venías pensando"
+    },
+    "en": {
+     "titulo": "Months to renew",
+     "consejo": "Make the change you've been considering"
+    }
+   },
+   "foco": {
+    "es": {
+     "titulo": "Meses de quiebre con lo conocido",
+     "consejo": "Prueba en pequeño antes de saltar"
+    },
+    "en": {
+     "titulo": "Months of breaking with the familiar",
+     "consejo": "Test small before you leap"
+    }
+   }
+  },
+  "Neptuno": {
+   "roce": {
+    "es": {
+     "titulo": "Meses de poca claridad",
+     "consejo": "Deja lo importante por escrito"
+    },
+    "en": {
+     "titulo": "Months of little clarity",
+     "consejo": "Put what matters in writing"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "titulo": "Meses de inspiración",
+     "consejo": "Dale tiempo a un proyecto creativo"
+    },
+    "en": {
+     "titulo": "Months of inspiration",
+     "consejo": "Give time to a creative project"
+    }
+   },
+   "foco": {
+    "es": {
+     "titulo": "Meses de búsqueda",
+     "consejo": "No apures las definiciones"
+    },
+    "en": {
+     "titulo": "Months of searching",
+     "consejo": "Don't rush to define things"
+    }
+   }
+  },
+  "Plutón": {
+   "roce": {
+    "es": {
+     "titulo": "Meses de presión de fondo",
+     "consejo": "Elige bien qué batallas dar"
+    },
+    "en": {
+     "titulo": "Months of underlying pressure",
+     "consejo": "Choose your battles well"
+    }
+   },
+   "apoyo": {
+    "es": {
+     "titulo": "Meses para rehacer algo de raíz",
+     "consejo": "Ordena de una vez lo pendiente"
+    },
+    "en": {
+     "titulo": "Months to rebuild from the root",
+     "consejo": "Settle what has been pending for good"
+    }
+   },
+   "foco": {
+    "es": {
+     "titulo": "Meses de cambio profundo",
+     "consejo": "Date tiempo para adaptarte"
+    },
+    "en": {
+     "titulo": "Months of deep change",
+     "consejo": "Give yourself time to adapt"
+    }
+   }
+  }
+ }
+}

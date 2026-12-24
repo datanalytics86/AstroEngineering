@@ -4,7 +4,7 @@
 > Objetivo: que Grok produzca trabajo consistente sin que le tengas que re-explicar las reglas cada vez.
 
 ## Propósito del proyecto
-AstroEngine es una aplicación web de ingeniería astrológica profesional. Calcula cartas natales con precisión real (Swiss Ephemeris), detecta aspectos, genera tránsitos, retornos solares y análisis mundanos. Frontend en Next.js 14 + TypeScript + Tailwind. Backend en FastAPI + pyswisseph. Deploy: Vercel (frontend) + Render (backend).
+AstroEngine es una aplicación web de ingeniería astrológica profesional. Calcula cartas natales con precisión real (Swiss Ephemeris), detecta aspectos, genera tránsitos, retornos solares y análisis mundanos. Frontend en Next.js 16 + React 19 + TypeScript + Tailwind. Backend en FastAPI + pyswisseph. Deploy: Vercel (frontend) + Render (backend).
 
 ## 1. Clasificación obligatoria de trabajo (HAZLO PRIMERO)
 
@@ -36,7 +36,7 @@ Nunca inventes reglas de negocio. Si falta detalle → pregunta o actualiza el S
 
 ## 3. Stack no negociable
 
-- **Frontend**: Next.js 14 (App Router) + TypeScript + Tailwind
+- **Frontend**: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind
 - **Backend**: Python 3.11 + FastAPI + pyswisseph + slowapi
 - **Deploy**: Vercel (frontend) + Render (backend)
 - **Precisión**: Swiss Ephemeris (no aproximaciones)
