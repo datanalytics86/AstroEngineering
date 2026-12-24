@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import type {
   TransitResponse,
@@ -627,6 +628,12 @@ export default function TransitosPage() {
           )}
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/semestre/${id}`}
+            className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg border border-border bg-card text-sm font-medium text-ink hover:border-[var(--line-strong)] transition-colors"
+          >
+            {t("semester.entry.cta")}
+          </Link>
           <ActionButton variant="secondary" accent="blue" onClick={() => router.push(`/carta/${id}`)}>
             {t("transits.nav.natal")}
           </ActionButton>
