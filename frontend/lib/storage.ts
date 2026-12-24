@@ -6,6 +6,9 @@ const PREFIX_TRANSIT = "astro_transit_";
 const PREFIX_BIRTH   = "astro_birth_";
 const PREFIX_MUNDANE = "astro_mundane_v6:";
 const PREFIX_CALENDAR = "astro_calendar_v2:";
+const PREFIX_RESIDENCE = "astro_residence_";
+const PREFIX_SEMESTER_BASE = "astro_semester_";
+const PREFIX_SEMESTER = `${PREFIX_SEMESTER_BASE}v1:`;
 
 function uid(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -201,6 +204,14 @@ function isSolarReturnKeyForChart(key: string, id: string): boolean {
   return unversioned === id || unversioned.startsWith(`${id}_`);
 }
 
+function isSemesterKeyForChart(key: string, id: string): boolean {
+  if (!key.startsWith(PREFIX_SEMESTER_BASE)) return false;
+  const rest = key.slice(PREFIX_SEMESTER_BASE.length);
+  // Cubre claves versionadas ("astro_semester_v1:{id}", "v2:", etc.) y sin versión ("astro_semester_{id}")
+  const unversioned = rest.replace(/^v\d+:/, "");
+  return unversioned === id;
+}
+
 export function listCharts(): SavedChartMeta[] {
   try {
     const keys = Object.keys(localStorage);
@@ -239,8 +250,15 @@ export function listCharts(): SavedChartMeta[] {
 export function deleteChart(id: string): void {
   localStorage.removeItem(PREFIX_CHART + id);
   localStorage.removeItem(PREFIX_BIRTH + id);
+  localStorage.removeItem(PREFIX_RESIDENCE + id);
+  localStorage.removeItem(PREFIX_SEMESTER + id);
   Object.keys(localStorage)
-    .filter((k) => isTransitKeyForChart(k, id) || isSolarReturnKeyForChart(k, id))
+    .filter(
+      (k) =>
+        isTransitKeyForChart(k, id) ||
+        isSolarReturnKeyForChart(k, id) ||
+        isSemesterKeyForChart(k, id),
+    )
     .forEach((k) => localStorage.removeItem(k));
 }
 
@@ -273,19 +291,21 @@ export function unlockPro(
 // ── Housekeeping ──────────────────────────────────────────────────────────────
 
 function pruneStorage(): void {
+  // Puede borrar caché de semestre, pero NUNCA borra astro_residence_
   const keys = Object.keys(localStorage).filter(
     (k) =>
+      k.startsWith(PREFIX_SEMESTER_BASE) ||
       k.startsWith(PREFIX_CHART) ||
       k.startsWith(PREFIX_TRANSIT) ||
       k.startsWith(PREFIX_BIRTH) ||
       k.startsWith(PREFIX_SR_BASE) ||
-      k.startsWith(PREFIX_PRO)
+      k.startsWith(PREFIX_PRO),
   );
   // Eliminar las 5 entradas más antiguas
   keys.slice(0, 5).forEach((k) => localStorage.removeItem(k));
 }
 
-// ── Residencia y semestre (SPEC-004 §5.5 — esqueletos de Fase 0, A2 implementa) ──
+// ── Residencia y semestre (SPEC-004 §5.5) ─────────────────────────────────────
 
 export interface SemesterCacheKey {
   start_date: string;
@@ -293,25 +313,103 @@ export interface SemesterCacheKey {
   tz_name: string | null;
 }
 
-export function saveResidence(_id: string, _residence: SavedResidence): void {
-  throw new Error("pendiente");
+interface SemesterCacheEntry {
+  key: SemesterCacheKey;
+  data: TransitResponse;
 }
 
-export function loadResidence(_id: string): SavedResidence | null {
-  throw new Error("pendiente");
+function isValidSavedResidence(value: unknown): value is SavedResidence {
+  if (typeof value !== "object" || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.latitude === "number" &&
+    Number.isFinite(candidate.latitude) &&
+    typeof candidate.longitude === "number" &&
+    Number.isFinite(candidate.longitude) &&
+    typeof candidate.tz_name === "string" &&
+    candidate.tz_name.trim().length > 0 &&
+    typeof candidate.label === "string"
+  );
+}
+
+export function saveResidence(id: string, residence: SavedResidence): void {
+  const storageKey = PREFIX_RESIDENCE + id;
+  const serialized = JSON.stringify(residence);
+  try {
+    localStorage.setItem(storageKey, serialized);
+  } catch {
+    pruneStorage();
+    try {
+      localStorage.setItem(storageKey, serialized);
+    } catch {
+      /* sin espacio: se mantiene solo en memoria */
+    }
+  }
+}
+
+export function loadResidence(id: string): SavedResidence | null {
+  try {
+    const raw = localStorage.getItem(PREFIX_RESIDENCE + id);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isValidSavedResidence(parsed)) return null;
+    return {
+      latitude: parsed.latitude,
+      longitude: parsed.longitude,
+      tz_name: parsed.tz_name,
+      label: parsed.label,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function saveSemester(
-  _id: string,
-  _key: SemesterCacheKey,
-  _data: TransitResponse,
+  id: string,
+  key: SemesterCacheKey,
+  data: TransitResponse,
 ): void {
-  throw new Error("pendiente");
+  const storageKey = PREFIX_SEMESTER + id;
+  const serialized = JSON.stringify({ key, data } satisfies SemesterCacheEntry);
+  try {
+    localStorage.setItem(storageKey, serialized);
+  } catch {
+    pruneStorage();
+    try {
+      localStorage.setItem(storageKey, serialized);
+    } catch {
+      /* sin espacio: se usará solo en memoria */
+    }
+  }
 }
 
 export function loadSemester(
-  _id: string,
-  _key: SemesterCacheKey,
+  id: string,
+  key: SemesterCacheKey,
 ): TransitResponse | null {
-  throw new Error("pendiente");
+  try {
+    const raw = localStorage.getItem(PREFIX_SEMESTER + id);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const entry = parsed as Partial<SemesterCacheEntry>;
+    if (
+      typeof entry.key !== "object" ||
+      entry.key === null ||
+      typeof entry.data !== "object" ||
+      entry.data === null
+    ) {
+      return null;
+    }
+    if (
+      entry.key.start_date !== key.start_date ||
+      entry.key.end_date !== key.end_date ||
+      entry.key.tz_name !== key.tz_name
+    ) {
+      return null;
+    }
+    return entry.data;
+  } catch {
+    return null;
+  }
 }

@@ -573,8 +573,13 @@ export default function BirthDataForm({
   }
 
   function handleSolarChart() {
-    setTimeUnknown(true);
-    setForm((prev) => ({ ...prev, birth_time: "12:00" }));
+    setTimeUnknown((prev) => {
+      const next = !prev;
+      if (next) {
+        setForm((f) => ({ ...f, birth_time: "12:00" }));
+      }
+      return next;
+    });
   }
 
   function applyBirthData(data: BirthData, cityLabel?: string) {
@@ -709,6 +714,7 @@ export default function BirthDataForm({
           />
           <button
             type="button"
+            aria-pressed={timeUnknown}
             onClick={handleSolarChart}
             className="mt-1.5 text-xs text-accent hover:text-ink hover:underline transition-colors min-h-[44px]"
           >
