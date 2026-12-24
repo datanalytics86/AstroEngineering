@@ -17,6 +17,7 @@ const PER_MINUTE: Record<string, number> = {
 
 const PER_HOUR: Record<string, number> = {
   "/api/auth/magic-link": 10,
+  "/api/auth/owner": 10,
   "/api/optin": 10,
 };
 

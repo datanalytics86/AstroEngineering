@@ -62,7 +62,8 @@ Hasta D1 **no** se cobra. Producción debe quedar en waitlist.
 | `BILLING_PROVIDER` | `mock` | `lemonsqueezy` **no** sin `LEMONSQUEEZY_ENABLED=true` y sí escrito de D1. |
 | `DATA_ENC_KEY` | 32 bytes hex (64 chars) o base64 | AES-256-GCM de nacimiento. Obligatorio en prod. |
 | `CHART_PEPPER` | 32 bytes | HMAC fingerprint. Obligatorio en prod. |
-| `SESSION_SECRET` | 32 bytes | Cookies `ae_session` / magic tokens. |
+| `SESSION_SECRET` | mínimo 32 caracteres | Cookies `ae_session` / magic tokens. Obligatorio (>= 32 chars) también para habilitar `OWNER_ACCESS_KEY`. |
+| `OWNER_ACCESS_KEY` | mínimo 32 caracteres (opcional, server-only) | Habilita el acceso privado del dueño en `/acceso` (`POST /api/auth/owner`, límite 10/hora). Requiere `SESSION_SECRET` >= 32 caracteres; si falta cualquiera de las dos o es menor a 32 caracteres, la ruta responde `404`. Quitar esta variable en Vercel revoca el acceso de inmediato. |
 | `DATABASE_URL` | Neon | **No cableado aún.** Store = memoria; órdenes no sobreviven al cold start. |
 | `RESEND_API_KEY` | `re_…` | Magic link y opt-in. Sin key, el flujo existe pero no manda correo. |
 | `RESEND_FROM` | `AstroEngine <…>` | |

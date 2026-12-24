@@ -1,18 +1,35 @@
 /**
  * Acceso privado del dueño mediante clave en servidor (SPEC-004 §4.3 / §5.6).
- * Esqueleto de Fase 0 — implementación asignada a A4.
  */
+import { createHash, timingSafeEqual } from "node:crypto";
 
-export function ownerAccessConfigured(): boolean {
-  throw new Error("pendiente");
+const MIN_KEY_LENGTH = 32;
+
+function hasMinLength(value: string | undefined): value is string {
+  return typeof value === "string" && value.length >= MIN_KEY_LENGTH;
 }
 
-export function verifyOwnerKey(_input: string | null | undefined): boolean {
-  throw new Error("pendiente");
+function sha256(value: string): Buffer {
+  return createHash("sha256").update(value, "utf8").digest();
+}
+
+export function ownerAccessConfigured(): boolean {
+  return (
+    hasMinLength(process.env.OWNER_ACCESS_KEY) &&
+    hasMinLength(process.env.SESSION_SECRET)
+  );
+}
+
+export function verifyOwnerKey(input: string | null | undefined): boolean {
+  if (!ownerAccessConfigured()) return false;
+  if (typeof input !== "string" || input.length === 0) return false;
+  const expected = process.env.OWNER_ACCESS_KEY as string;
+  return timingSafeEqual(sha256(input), sha256(expected));
 }
 
 export function isOwnerSession(
-  _session: { customerId?: string | null } | null | undefined,
+  session: { customerId?: string | null } | null | undefined,
 ): boolean {
-  throw new Error("pendiente");
+  if (!ownerAccessConfigured()) return false;
+  return session?.customerId === "owner";
 }
