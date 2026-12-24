@@ -362,6 +362,14 @@ export default function CartaPage() {
           >
             {t("chart.nav.topics")}
           </ActionButton>
+          <ActionButton
+            variant="secondary"
+            accent="blue"
+            onClick={() => router.push(`/semestre/${id}`)}
+            className="min-h-[44px]"
+          >
+            {t("semester.entry.cta")}
+          </ActionButton>
           {proUnlocked && yearMap ? (
             <ActionButton
               variant="secondary"
