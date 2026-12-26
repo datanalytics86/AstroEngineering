@@ -755,7 +755,6 @@ export function previewSemester(
   if (full.background && full.background.start <= end && full.background.end >= start) {
     background = {
       ...full.background,
-      end: full.background.end > end ? end : full.background.end,
       exact: full.background.exact.filter((d) => d >= start && d <= end),
     };
   }

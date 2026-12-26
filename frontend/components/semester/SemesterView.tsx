@@ -41,6 +41,7 @@ export interface SemesterViewProps {
   allRows: SemesterRow[];
   hiddenDates: number;
   dailyLoad: DailyLoad[];
+  maxLoad: number;
   residence: SavedResidence | null;
   residenceAssumed: boolean;
   onChangeResidence: (residence: SavedResidence) => void;
@@ -77,6 +78,7 @@ export function SemesterView({
   allRows,
   hiddenDates,
   dailyLoad,
+  maxLoad,
   residence,
   residenceAssumed,
   onChangeResidence,
@@ -197,8 +199,8 @@ export function SemesterView({
 
     for (let i = 0; i < totalDays; i++) {
       const day = dailyLoad[i];
-      const clamped = Math.max(0, Math.min(96, day.percentile));
-      const y = (100 - clamped).toFixed(1);
+      // Por carga y no por percentil: el percentil se satura cerca de 100 y aplana las cumbres.
+      const y = (100 - (maxLoad > 0 ? (96 * day.load) / maxLoad : 0)).toFixed(1);
       const seg = `M${i} 100V${y}h${barWidth}V100z`;
       const inKeyWindow = semester.dates.some(
         (kd) => day.date >= kd.start && day.date <= kd.end,
@@ -213,7 +215,7 @@ export function SemesterView({
       normalPath: normalParts.join(""),
       peakPath: peakParts.join(""),
     };
-  }, [dailyLoad, totalDays, semester.dates]);
+  }, [dailyLoad, totalDays, semester.dates, maxLoad]);
 
   // Banda resaltada en el cronograma para la fecha clave abierta
   const bandGeometry = useMemo(() => {
@@ -314,7 +316,9 @@ export function SemesterView({
       </div>
 
       {/* Cuadrícula principal: Fechas clave + Tema de fondo | Carga y cronograma */}
-      <div className={styles.grid}>
+      <div
+        className={`${styles.grid} ${semester.dates.length === 0 && !bg ? styles.gridSingle : ""}`}
+      >
         <div className={styles.leftCol}>
           {semester.dates.length > 0 && (
             <ul className={styles.cards}>

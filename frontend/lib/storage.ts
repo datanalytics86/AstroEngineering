@@ -291,18 +291,15 @@ export function unlockPro(
 // ── Housekeeping ──────────────────────────────────────────────────────────────
 
 function pruneStorage(): void {
-  // Puede borrar caché de semestre, pero NUNCA borra astro_residence_
-  const keys = Object.keys(localStorage).filter(
-    (k) =>
-      k.startsWith(PREFIX_SEMESTER_BASE) ||
-      k.startsWith(PREFIX_CHART) ||
-      k.startsWith(PREFIX_TRANSIT) ||
-      k.startsWith(PREFIX_BIRTH) ||
-      k.startsWith(PREFIX_SR_BASE) ||
-      k.startsWith(PREFIX_PRO),
-  );
-  // Eliminar las 5 entradas más antiguas
-  keys.slice(0, 5).forEach((k) => localStorage.removeItem(k));
+  // Solo borra cachés que se pueden recalcular. Nunca cartas, datos de nacimiento ni residencia.
+  Object.keys(localStorage)
+    .filter(
+      (k) =>
+        k.startsWith(PREFIX_SEMESTER_BASE) ||
+        k.startsWith(PREFIX_TRANSIT) ||
+        k.startsWith(PREFIX_SR_BASE),
+    )
+    .forEach((k) => localStorage.removeItem(k));
 }
 
 // ── Residencia y semestre (SPEC-004 §5.5) ─────────────────────────────────────

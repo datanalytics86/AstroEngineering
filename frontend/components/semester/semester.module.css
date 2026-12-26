@@ -85,6 +85,15 @@
   align-items: start;
 }
 
+/* Sin fechas ni tema de fondo no hay columna izquierda. */
+.gridSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gridSingle .leftCol {
+  display: none;
+}
+
 .leftCol {
   min-width: 0;
 }
@@ -248,7 +257,7 @@
 
 .under {
   position: absolute;
-  inset: 0 0 0 210px;
+  inset: 0 0 0 230px;
   pointer-events: none;
 }
 
@@ -271,7 +280,7 @@
 .load {
   position: relative;
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-columns: 230px minmax(0, 1fr);
   align-items: end;
   height: 104px;
   border-bottom: 1px solid var(--ink-2);
@@ -293,7 +302,7 @@
 .months {
   position: relative;
   height: 28px;
-  margin-left: 210px;
+  margin-left: 230px;
   font-size: 14px;
   color: var(--ink-2);
   overflow: hidden;
@@ -313,7 +322,7 @@
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: 82px 128px minmax(0, 1fr);
+  grid-template-columns: 82px 148px minmax(0, 1fr);
   height: 31px;
   align-items: center;
   font-size: 14px;

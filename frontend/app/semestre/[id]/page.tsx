@@ -187,6 +187,8 @@ export default function SemestrePage() {
   const computed = useMemo(() => {
     if (!transitData) return null;
     const cleanData = filterUnknownTimeAngles(transitData, birthTimeKnown);
+    // Máximo de los 6 meses, también sin Pro: un mes tranquilo debe verse bajo.
+    const maxLoad = Math.max(0, ...(cleanData.daily_load ?? []).map((d) => d.load));
     if (isPro) {
       const semester = buildSemester(cleanData, 14);
       const all = buildSemester(cleanData, Infinity);
@@ -194,6 +196,7 @@ export default function SemestrePage() {
         semester,
         allRows: all.rows,
         hiddenDates: 0,
+        maxLoad,
         dailyLoad: cleanData.daily_load ?? [],
       };
     }
@@ -203,6 +206,7 @@ export default function SemestrePage() {
       semester: preview,
       allRows: previewAll.rows,
       hiddenDates: preview.hiddenDates,
+      maxLoad,
       dailyLoad: (cleanData.daily_load ?? []).slice(0, PREVIEW_DAYS),
     };
   }, [transitData, isPro, birthTimeKnown]);
@@ -258,6 +262,7 @@ export default function SemestrePage() {
       allRows={computed.allRows}
       hiddenDates={computed.hiddenDates}
       dailyLoad={computed.dailyLoad}
+      maxLoad={computed.maxLoad}
       residence={resolved.residence}
       residenceAssumed={resolved.assumed}
       onChangeResidence={handleChangeResidence}

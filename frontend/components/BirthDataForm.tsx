@@ -573,13 +573,10 @@ export default function BirthDataForm({
   }
 
   function handleSolarChart() {
-    setTimeUnknown((prev) => {
-      const next = !prev;
-      if (next) {
-        setForm((f) => ({ ...f, birth_time: "12:00" }));
-      }
-      return next;
-    });
+    const next = !timeUnknown;
+    setTimeUnknown(next);
+    // Al desactivar se vacía: el mediodía supuesto no puede quedar como hora real.
+    setForm((prev) => ({ ...prev, birth_time: next ? "12:00" : "" }));
   }
 
   function applyBirthData(data: BirthData, cityLabel?: string) {
