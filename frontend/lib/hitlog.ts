@@ -161,6 +161,16 @@ export function syncLog(
   return added ? current : log;
 }
 
+/** Une lo guardado con lo que hay en memoria: otra pestaña pudo responder o agregar tramos. */
+export function mergeLog(stored: LogEntry[], memory: LogEntry[]): LogEntry[] {
+  const byId = new Map(stored.map((entry) => [entry.id, entry]));
+  for (const entry of memory) {
+    const saved = byId.get(entry.id);
+    if (!saved || (saved.answer === null && entry.answer !== null)) byId.set(entry.id, entry);
+  }
+  return [...byId.values()];
+}
+
 /** Devuelve los tramos vencidos sin respuesta, del más antiguo al más reciente. */
 export function dueQuestions(log: LogEntry[], today: string): LogEntry[] {
   return log

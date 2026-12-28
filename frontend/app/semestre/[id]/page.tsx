@@ -33,6 +33,7 @@ import {
 } from "@/lib/council";
 import {
   answerLog,
+  mergeLog,
   syncLog,
   type LogAnswer,
   type LogEntry,
@@ -390,7 +391,7 @@ export default function SemestrePage() {
     if (councilState !== "ready" && councilState !== "error") {
       return;
     }
-    const current = hitLogRef.current;
+    const current = mergeLog(loadLog(id), hitLogRef.current);
     const effectiveNotes = councilState === "ready" ? notes : [];
     const next = syncLog(
       current,
@@ -399,25 +400,17 @@ export default function SemestrePage() {
       computed.dailyLoad,
       today,
     );
-    if (next !== current) {
-      hitLogRef.current = next;
-      const saved = saveLog(id, next);
-      setLogSaveError(!saved);
-      setHitLog(next);
-    }
+    if (next !== current) setLogSaveError(!saveLog(id, next));
+    hitLogRef.current = next;
+    setHitLog(next);
   }, [id, isPro, entitlementsReady, loadState, computed, councilState, notes, today]);
 
   const handleAnswerLog = useCallback(
     (entryId: string, answer: LogAnswer) => {
       if (!id) return;
-      const current = hitLogRef.current;
-      const target = current.find((entry) => entry.id === entryId);
-      if (!target || target.answer !== null || target.end >= today) return;
-      const next = answerLog(current, entryId, answer, today);
-      if (next === current) return;
+      const next = answerLog(mergeLog(loadLog(id), hitLogRef.current), entryId, answer, today);
+      setLogSaveError(!saveLog(id, next));
       hitLogRef.current = next;
-      const saved = saveLog(id, next);
-      setLogSaveError(!saved);
       setHitLog(next);
     },
     [id, today],

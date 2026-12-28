@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import {
   arrowCopy,
   monthCopy,
@@ -49,6 +49,12 @@ export interface CouncilSectionProps {
 
 const PILLAR_ORDER: readonly PillarKey[] = ["hour", "day", "month", "year"];
 const GRID_ORDER: readonly number[] = [3, 6, 9, 2, 5, 8, 1, 4, 7];
+const ANSWERS = [
+  ["si", "council.log.yes"],
+  ["parte", "council.log.partial"],
+  ["no", "council.log.no"],
+] as const;
+const ANSWER_PAUSE_MS = 600;
 
 function baziToneClass(tone: BaziTone): string {
   if (tone === "roce") return styles.roce;
@@ -77,6 +83,7 @@ export function CouncilSection({
 }: CouncilSectionProps) {
   const { t, lang } = useT();
   const locale: "es" | "en" = lang === "en" ? "en" : "es";
+  const lastAnswerRef = useRef(-ANSWER_PAUSE_MS);
 
   const leadText = useMemo(() => {
     const disclaimer = t("council.lead.disclaimer");
@@ -164,6 +171,7 @@ export function CouncilSection({
       <div
         className={standalone ? styles.logStandalone : styles.logCol}
         data-testid="hit-log"
+        role="group"
         aria-labelledby="hit-log-heading"
       >
         <h3 id="hit-log-heading">{t("council.log.title")}</h3>
@@ -172,27 +180,21 @@ export function CouncilSection({
           <>
             <p className={styles.question}>{questionText}</p>
             <div className={styles.ask}>
-              <button
-                type="button"
-                className={styles.pill}
-                onClick={() => onAnswerLog(currentQuestion.id, "si")}
-              >
-                {t("council.log.yes")}
-              </button>
-              <button
-                type="button"
-                className={styles.pill}
-                onClick={() => onAnswerLog(currentQuestion.id, "parte")}
-              >
-                {t("council.log.partial")}
-              </button>
-              <button
-                type="button"
-                className={styles.pill}
-                onClick={() => onAnswerLog(currentQuestion.id, "no")}
-              >
-                {t("council.log.no")}
-              </button>
+              {ANSWERS.map(([answer, label]) => (
+                <button
+                  key={answer}
+                  type="button"
+                  className={styles.pill}
+                  onClick={(event) => {
+                    // La respuesta es definitiva: un doble clic no debe contestar la pregunta siguiente.
+                    if (event.timeStamp - lastAnswerRef.current < ANSWER_PAUSE_MS) return;
+                    lastAnswerRef.current = event.timeStamp;
+                    onAnswerLog(currentQuestion.id, answer);
+                  }}
+                >
+                  {t(label)}
+                </button>
+              ))}
             </div>
           </>
         ) : (
@@ -362,7 +364,6 @@ export function CouncilSection({
                       {t(`council.tone.${seg.tone}`)}
                     </b>{" "}
                     {copy.motivo}
-                    {copy.ademas ? ` ${copy.ademas}` : ""}
                   </span>
                 </li>
               );

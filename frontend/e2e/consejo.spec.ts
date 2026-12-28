@@ -649,6 +649,51 @@ test.describe("El consejo en /semestre/[id]", () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test("Registro: un doble clic responde una sola pregunta y otra pestaña no pierde su respuesta", async ({ page }) => {
+    const entry = (kind: string, start: string, end: string) => ({
+      id: `${kind}-${start}`, kind, start, end, tone: kind === "clave" ? "roce" : null, agreement: null,
+      created: "2025-01-01", answer: null, answered: null,
+    });
+    await seedChart(page, {
+      seedLog: [
+        entry("clave", "2025-01-14", "2025-01-18"),
+        entry("control", "2025-02-03", "2025-02-07"),
+        entry("clave", "2025-03-04", "2025-03-08"),
+      ],
+    });
+    const json = (body: unknown) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+    await page.route("**/api/pro/entitlements", (route) => route.fulfill(json({ entitlements: [{ sku: "owner", chart_id: null }] })));
+    await page.route("**/api/transits", (route) =>
+      route.fulfill(json(buildRichTransitResponse(route.request().postDataJSON().start_date))));
+    await page.route("**/api/council", (route) => {
+      const { start_date, end_date } = route.request().postDataJSON();
+      return route.fulfill(json(buildCouncilResponse(start_date, end_date)));
+    });
+    const answers = () =>
+      page.evaluate(
+        (key) => (JSON.parse(localStorage.getItem(key) ?? "[]") as { end: string; answer: string | null }[])
+          .filter((e) => e.end < "2026").map((e) => e.answer),
+        `astro_log_v1:${CHART_ID}`,
+      );
+
+    await page.goto(`/semestre/${CHART_ID}`);
+    const logBlock = page.getByTestId("hit-log");
+    await logBlock.getByRole("button", { name: "Sí" }).dblclick();
+    await expect(logBlock.getByText("entre el 3 y el 7 de febrero")).toBeVisible();
+    expect(await answers()).toEqual(["si", null, null]);
+
+    // Otra pestaña responde la segunda pregunta; esta todavía la muestra.
+    await page.evaluate((key) => {
+      const log = JSON.parse(localStorage.getItem(key) ?? "[]");
+      Object.assign(log[1], { answer: "no", answered: "2026-01-01" });
+      localStorage.setItem(key, JSON.stringify(log));
+    }, `astro_log_v1:${CHART_ID}`);
+    await page.waitForTimeout(700);
+    await logBlock.getByRole("button", { name: "Sí" }).click();
+    await expect(logBlock.getByText("entre el 4 y el 8 de marzo")).toBeVisible();
+    expect(await answers()).toEqual(["si", "no", null]);
+  });
+
   test("Hora desconocida: muestra 'Sin hora' en el pilar de la hora", async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
