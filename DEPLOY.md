@@ -39,6 +39,8 @@ Guía corta y **actual**. Los documentos `GAP_ANALYSIS_DEPLOY.md` y `AUDIT_DEPLO
 | `NEXT_PUBLIC_API_URL` | `https://astroengine-backend.onrender.com` | **Sin trailing slash. No localhost en prod.** Root dir: `frontend`. Debe ser el host que sirve `/api/*` (no el stub corto). Si falta, `next.config.mjs` usa este valor. El build **falla** si `VERCEL_ENV=production` y apunta a localhost o a `astroengine.onrender.com`. |
 | `BACKEND_PROXY_KEY` | el mismo secreto que en Render | Server-only. Lo manda el proxy Next como `X-Astro-Proxy-Key`. |
 | `NEXT_PUBLIC_SITE_URL` | `https://astro-engineering.vercel.app` | Canónico hasta D3. Allowlist de checkout y `lib/site.ts`. |
+| `NEXT_PUBLIC_LEGAL_NAME` | responsable del sitio | Se ve en los textos legales. No va en el repositorio. |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | correo de contacto | Igual que el anterior. Si falta uno, se ve el aviso de borrador. |
 
 ### Vercel — opcionales
 

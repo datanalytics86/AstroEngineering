@@ -18,7 +18,7 @@ Las celdas **PENDIENTE 🛑** bloquean cobro real (D1), lanzamiento (D2) o copy 
 | D8 | Infraestructura | **Vercel Pro (US$20/mes) + Render Starter (US$7/mes)** | Recomendación §0 | **ACEPTADO en SPEC**; el **pago de las cuentas** es 🛑 humano. Código de `render.yaml` (`plan: starter`) se prepara en Oleada 1; no se apaga keepalive hasta que el plan esté activo |
 | D9 | Módulos archivados | `/geopolitica` y `/calendario` **siguen archivados** en v1. Oleada 3 reconvierte el calendario en páginas SEO `/guia/*` sin reabrir el producto. | Recomendación §0 | **ACEPTADO** |
 | D10 | Suscripción Plus | **Apagada** (feature flag). Go/no-go §4.3 no cumplido (no hay 30 días de ventas reales). | Recomendación §0 | **ACEPTADO** |
-| D11 | Identidad legal | Placeholders `{{LEGAL_NAME}}`, `{{RUT}}`, `{{ADDRESS}}`, `{{SUPPORT_EMAIL}}`. **No se inventa nada.** | Dueño | **PENDIENTE 🛑** para publicar legales |
+| D11 | Identidad legal | Solo nombre y correo, desde Vercel (`NEXT_PUBLIC_LEGAL_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL`). Sin RUT ni dirección mientras no se cobre (dueño, 2026-12-28). **No se inventa nada.** | Dueño | Falta cargar los dos valores. RUT y domicilio 🛑 antes de cobrar (Reglamento de Comercio Electrónico) |
 
 ## Decisiones de diseño que A0 cierra ahora (reversibles, cubiertas por el SPEC)
 

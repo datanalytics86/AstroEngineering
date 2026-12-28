@@ -243,7 +243,7 @@ export const en = {
   "privacy.kicker": "Data",
   "privacy.title": "Privacy",
   "privacy.p1":
-    "Controller: {{LEGAL_NAME}}, tax id {{RUT}}, {{ADDRESS}}. Privacy contact: {{SUPPORT_EMAIL}}. These are D11 placeholders and are not published as real identity until the owner fills them in.",
+    "Controller: {{LEGAL_NAME}}. Privacy contact: {{SUPPORT_EMAIL}}.",
   "privacy.p2":
     "Purpose: compute your natal chart and deliver readings (web and, if you buy, PDF). Legal basis: performing a contract or your pre-contract request (free chart) and, if there is a waitlist email or a purchase, the sale contract. Orientation and entertainment; not medical, psychological, financial or legal advice.",
   "privacy.p3":
@@ -251,7 +251,7 @@ export const en = {
   "privacy.p4":
     "Processors planned (when charging is on): Vercel (frontend hosting), Render (compute), Neon (database), Resend (email), the payment provider (Lemon Squeezy or another confirmed one), PostHog (cookieless analytics) and Sentry (errors). GeoNames (CC BY 4.0) powers city autocomplete.",
   "privacy.p5":
-    "International transfers: processors may be outside Chile. Standard contractual clauses or the applicable basis will be named when D11 is complete.",
+    "International transfers: processors may be outside Chile. The legal basis for those transfers will be stated in the final version.",
   "privacy.p6":
     "Retention: encrypted birth data is deleted on request; magic tokens 7 days; pending orders 48 h. Anyone who neither buys nor opts in leaves no server record. In the browser the chart lives in localStorage until you clear it.",
   "privacy.p7":
@@ -265,15 +265,15 @@ export const en = {
   "privacy.p11":
     "We do not charge in production until the provider confirms in writing (D1). Until then no payment data is processed.",
   "privacy.p12":
-    "This text is a draft with placeholders. The owner must review it (ideally with counsel) before treating it as a published policy.",
+    "This text is a draft, pending legal review.",
   "privacy.back": "See my 6 areas →",
-  "legal.placeholder_note": "Draft. Legal identity: {{LEGAL_NAME}} · {{RUT}} · {{ADDRESS}} · {{SUPPORT_EMAIL}}. Nothing is invented (D11).",
+  "legal.placeholder_note": "Draft. Legal identity: {{LEGAL_NAME}} · {{SUPPORT_EMAIL}}.",
   "legal.disclaimer":
     "This is orientation and entertainment. It does not replace medical, psychological, financial or legal advice.",
   "terms.kicker": "Use",
   "terms.title": "Terms of use",
   "terms.p1":
-    "The service is offered by {{LEGAL_NAME}} (tax id {{RUT}}, {{ADDRESS}}). By computing a chart you accept these draft terms.",
+    "The service is offered by {{LEGAL_NAME}}. By computing a chart you accept these draft terms.",
   "terms.p2":
     "AstroEngine generates readings from ephemerides and a text engine. It is not a human consultation, it does not predict events, and it is not professional advice.",
   "terms.p3":
@@ -283,7 +283,7 @@ export const en = {
   "terms.p5":
     "The site may run in waitlist mode. There is no duty to keep a price until the catalog is live on the server.",
   "terms.p6":
-    "Draft pending owner review. Governing law: Chile. Courts of {{ADDRESS}} once D11 is complete.",
+    "Draft, pending legal review. Governing law: Chile.",
   "refunds.kicker": "Guarantee",
   "refunds.title": "Refunds",
   "refunds.p1":
@@ -293,11 +293,11 @@ export const en = {
   "refunds.p3":
     "Checkout is off today (D1 pending). This page describes the future policy; there are no charges to refund.",
   "refunds.p4":
-    "Controller: {{LEGAL_NAME}}, {{RUT}}, {{ADDRESS}}.",
+    "Controller: {{LEGAL_NAME}}.",
   "contact.kicker": "Support",
   "contact.title": "Contact",
   "contact.p1": "Support email: {{SUPPORT_EMAIL}}.",
-  "contact.p2": "Controller: {{LEGAL_NAME}}, tax id {{RUT}}, {{ADDRESS}}.",
+  "contact.p2": "Controller: {{LEGAL_NAME}}.",
   "contact.p3":
     "To exercise personal-data rights use the subject “personal data”. For refunds, “refund” plus the order id.",
   "form.tz_resolved": "Resolved zone",

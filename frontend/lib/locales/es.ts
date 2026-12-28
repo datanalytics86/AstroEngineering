@@ -243,7 +243,7 @@ export const es = {
   "privacy.kicker": "Datos",
   "privacy.title": "Privacidad",
   "privacy.p1":
-    "Responsable: {{LEGAL_NAME}}, RUT {{RUT}}, {{ADDRESS}}. Contacto de privacidad: {{SUPPORT_EMAIL}}. Estos campos son placeholders (decisión D11) y no se publican como datos reales hasta que el dueño los complete.",
+    "Responsable: {{LEGAL_NAME}}. Contacto de privacidad: {{SUPPORT_EMAIL}}.",
   "privacy.p2":
     "Finalidad: calcular tu carta natal y entregarte lecturas (web y, si compras, PDF). Base: ejecución de un contrato o tu solicitud previa (carta gratis) y, si hay email de waitlist o compra, el contrato de compraventa. Orientación y entretenimiento; no consejo médico, psicológico, financiero ni legal.",
   "privacy.p3":
@@ -251,7 +251,7 @@ export const es = {
   "privacy.p4":
     "Encargados previstos (cuando el modo de cobro esté activo): Vercel (hosting frontend), Render (cálculo), Neon (base de datos), Resend (email), el proveedor de cobro (Lemon Squeezy u otro confirmado), PostHog (analítica sin cookies) y Sentry (errores). GeoNames (CC BY 4.0) se usa para autocompletar ciudades.",
   "privacy.p5":
-    "Transferencias internacionales: los encargados pueden estar fuera de Chile. Se usarán cláusulas contractuales tipo o la base que corresponda cuando D11 esté completo.",
+    "Transferencias internacionales: los encargados pueden estar fuera de Chile. La base legal de esas transferencias se indicará en la versión definitiva.",
   "privacy.p6":
     "Retención: el nacimiento cifrado se borra a pedido; tokens mágicos 7 días; órdenes pendientes 48 h. Quien no compra ni da opt-in no deja ficha en servidor. En el navegador, la carta vive en localStorage hasta que la borres.",
   "privacy.p7":
@@ -265,15 +265,15 @@ export const es = {
   "privacy.p11":
     "No usamos el cobro en producción hasta confirmación escrita del proveedor (D1). Mientras tanto no se tratan datos de pago.",
   "privacy.p12":
-    "Este texto es un borrador con placeholders. El dueño debe revisarlo (idealmente con un abogado) antes de tratarlo como política publicada.",
+    "Este texto es un borrador, pendiente de revisión legal.",
   "privacy.back": "Ver mis 6 áreas →",
-  "legal.placeholder_note": "Borrador. Identidad legal: {{LEGAL_NAME}} · {{RUT}} · {{ADDRESS}} · {{SUPPORT_EMAIL}}. No se inventa nada (D11).",
+  "legal.placeholder_note": "Borrador. Identidad legal: {{LEGAL_NAME}} · {{SUPPORT_EMAIL}}.",
   "legal.disclaimer":
     "Esto es orientación y entretenimiento. No reemplaza consejo médico, psicológico, financiero ni legal.",
   "terms.kicker": "Uso",
   "terms.title": "Términos de uso",
   "terms.p1":
-    "El servicio lo ofrece {{LEGAL_NAME}} (RUT {{RUT}}, {{ADDRESS}}). Al calcular una carta aceptas estos términos en borrador.",
+    "El servicio lo ofrece {{LEGAL_NAME}}. Al calcular una carta aceptas estos términos en borrador.",
   "terms.p2":
     "AstroEngine genera lecturas a partir de efemérides y un motor de texto. No es una consulta humana, no predice hechos y no es consejo profesional.",
   "terms.p3":
@@ -283,7 +283,7 @@ export const es = {
   "terms.p5":
     "El sitio puede estar en modo lista de espera. No hay obligación de mantener un precio hasta que el catálogo esté vivo en servidor.",
   "terms.p6":
-    "Borrador pendiente de revisión del dueño. Ley aplicable: Chile. Tribunales de {{ADDRESS}} cuando D11 esté completo.",
+    "Borrador, pendiente de revisión legal. Ley aplicable: Chile.",
   "refunds.kicker": "Garantía",
   "refunds.title": "Reembolsos",
   "refunds.p1":
@@ -293,11 +293,11 @@ export const es = {
   "refunds.p3":
     "Hoy el checkout está apagado (D1 pendiente). Esta página describe la política futura; no hay cobros que reembolsar.",
   "refunds.p4":
-    "Responsable: {{LEGAL_NAME}}, {{RUT}}, {{ADDRESS}}.",
+    "Responsable: {{LEGAL_NAME}}.",
   "contact.kicker": "Soporte",
   "contact.title": "Contacto",
   "contact.p1": "Email de soporte: {{SUPPORT_EMAIL}}.",
-  "contact.p2": "Responsable: {{LEGAL_NAME}}, RUT {{RUT}}, {{ADDRESS}}.",
+  "contact.p2": "Responsable: {{LEGAL_NAME}}.",
   "contact.p3":
     "Para ejercer derechos de datos personales usa el asunto «datos personales». Para reembolsos, «reembolso» más el id de orden.",
   "form.tz_resolved": "Zona resuelta",

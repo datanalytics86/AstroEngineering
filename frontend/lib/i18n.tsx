@@ -4,6 +4,7 @@ import { createContext, useContext, useState, useEffect, useCallback } from "rea
 import type { ReactNode } from "react";
 import { es } from "./locales/es";
 import { en } from "./locales/en";
+import { fillLegal } from "./legal";
 import type { TranslationKeys } from "./locales/es";
 
 export type Lang = "es" | "en";
@@ -67,7 +68,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback(
     (key: TranslationKeys, vars?: TVars): string => {
-      const raw = DICTIONARIES[lang][key] ?? DICTIONARIES["es"][key] ?? String(key);
+      const raw = fillLegal(DICTIONARIES[lang][key] ?? DICTIONARIES["es"][key] ?? String(key));
       if (!vars) return raw;
       return raw.replace(/\{(\w+)\}/g, (_, k: string) =>
         vars[k] === undefined ? `{${k}}` : String(vars[k]),
