@@ -8,8 +8,11 @@ Uso:
 from __future__ import annotations
 
 import hashlib
+import http.client
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 
 FILES = {
@@ -29,6 +32,34 @@ FILES = {
 
 BASE = "https://raw.githubusercontent.com/aloistr/swisseph/cae9ecd4b201544d85e411aced17660932514d43/ephe"
 
+# Un 503 pasajero de GitHub no debe cortar el CI: 5 intentos con esperas de 2, 4, 8 y 16 s.
+ATTEMPTS = 5
+TIMEOUT_SECONDS = 60
+
+
+def _is_transient(exc: Exception) -> bool:
+    """429 y 5xx se reintentan; otro 4xx es definitivo. Lo demás son fallos de red."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code == 429 or exc.code >= 500
+    return True
+
+
+def _download(url: str, path: str) -> None:
+    """Descarga a un temporal y lo mueve al final: nunca deja un archivo a medias."""
+    tmp = f"{path}.part"
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=TIMEOUT_SECONDS) as res, open(tmp, "wb") as f:
+                f.write(res.read())
+            os.replace(tmp, path)
+            return
+        except (OSError, http.client.HTTPException) as exc:
+            if attempt == ATTEMPTS or not _is_transient(exc):
+                raise
+            wait = 2**attempt
+            print(f"intento {attempt}/{ATTEMPTS} falló ({exc}); reintento en {wait} s", flush=True)
+            time.sleep(wait)
+
 
 def _sha256(path: str) -> str:
     h = hashlib.sha256()
@@ -47,7 +78,7 @@ def fetch_ephe(dest: str) -> None:
             continue
         url = f"{BASE}/{name}"
         print(f"downloading {url}")
-        urllib.request.urlretrieve(url, path)
+        _download(url, path)
         digest = _sha256(path)
         size = os.path.getsize(path)
         if digest != meta["sha256"]:
