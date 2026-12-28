@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from typing import Any, Callable
 
+import swisseph as swe
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -25,7 +26,7 @@ from astro.models import (
     MundaneRequest, MundaneResponse, CountryInfo, CalendarResponse, PlaceHit,
     CouncilRequest, CouncilResponse,
 )
-from astro.chart import calculate_natal_chart, calculate_solar_return, detect_ephe_mode
+from astro.chart import EPHE_PATH, calculate_natal_chart, calculate_solar_return, detect_ephe_mode
 from astro.transits import calculate_transit_timeline
 from astro.mundane import build_mundane_forecast
 from astro.national import NATIONAL_CHARTS, compute_national_planets
@@ -46,7 +47,13 @@ _COMPUTE_SLOTS = int(os.getenv("COMPUTE_SLOTS", "2"))
 _WEB_CONCURRENCY = int(os.getenv("WEB_CONCURRENCY", "1"))
 
 # Un pool por proceso. N workers uvicorn = N pools (documentado AD-07).
-_compute_pool = ThreadPoolExecutor(max_workers=max(2, _COMPUTE_SLOTS), thread_name_prefix="compute")
+# Swiss Ephemeris guarda la ruta por hilo: sin esto, los hilos de cálculo usan Moshier y omiten Quirón.
+_compute_pool = ThreadPoolExecutor(
+    max_workers=max(2, _COMPUTE_SLOTS),
+    thread_name_prefix="compute",
+    initializer=swe.set_ephe_path,
+    initargs=(EPHE_PATH,),
+)
 _compute_sem = asyncio.Semaphore(_COMPUTE_SLOTS)
 
 

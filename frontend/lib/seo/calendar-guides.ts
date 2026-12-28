@@ -1,3 +1,4 @@
+import { proxyHeaders } from "@/lib/backend-proxy";
 import { backendUrl } from "@/lib/site";
 import { getRetroMeaning } from "@/lib/retro-meanings";
 import { getMoonPhaseReading } from "@/lib/calendar-corpus";
@@ -18,6 +19,7 @@ export interface LunationHit {
 export async function fetchCalendarMonth(year: number, month: number): Promise<CalendarMonth | null> {
   try {
     const res = await fetch(`${backendUrl()}/api/calendar?year=${year}&month=${month}`, {
+      headers: proxyHeaders(),
       next: { revalidate: 86_400 },
       signal: AbortSignal.timeout(4_000),
     });

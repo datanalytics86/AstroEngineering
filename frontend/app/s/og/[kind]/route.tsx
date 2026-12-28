@@ -2,8 +2,6 @@ import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 import { sanitizeShareWord } from "@/lib/share";
 
-export const runtime = "edge";
-
 export async function GET(req: NextRequest, ctx: { params: Promise<{ kind: string }> }) {
   const { kind } = await ctx.params;
   const sp = req.nextUrl.searchParams;
