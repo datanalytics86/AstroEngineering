@@ -1,6 +1,6 @@
 # Consejo: material base para astrología china y numerología
 
-Material para la ronda que sumará BaZi y numerología al producto. **Es documentación y datos: nada de esta carpeta se usa todavía en el sitio.**
+Material base de BaZi y numerología para el producto. **Esta carpeta ya se usa en el sitio (SPEC-005, El consejo).**
 
 | Archivo | Contenido |
 |---|---|
