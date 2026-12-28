@@ -49,6 +49,11 @@ export function formatMonthName(iso: string, lang: "es" | "en"): string {
   return format(parseLocalDate(iso), "MMMM", { locale: localeFor(lang) });
 }
 
+/** Año calendario en 4 dígitos a partir de una fecha YYYY-MM-DD. */
+export function formatYear(iso: string): string {
+  return String(parseLocalDate(iso).getFullYear());
+}
+
 /** Mes abreviado de 3 letras: "jul" (es) / "Jul" (en). */
 export function formatShortMonth(iso: string, lang: "es" | "en"): string {
   return format(parseLocalDate(iso), "MMM", { locale: localeFor(lang) }).replace(/\.$/, "");

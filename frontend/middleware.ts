@@ -12,6 +12,7 @@ const PER_MINUTE: Record<string, number> = {
   "/api/billing/checkout": 10,
   "/api/solar-return": 10,
   "/api/mundane": 5,
+  "/api/council": 10,
   "/api/gifts/redeem": 10,
 };
 
