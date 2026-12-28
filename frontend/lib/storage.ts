@@ -1,5 +1,7 @@
 import type { ChartResponse, BirthData, TransitResponse, MundaneResponse, CalendarResponse } from "./types";
 import type { SavedResidence } from "./semester";
+import type { BaziSex, CouncilResponse } from "./council";
+import type { LogEntry } from "./hitlog";
 
 const PREFIX_CHART   = "astro_chart_";
 const PREFIX_TRANSIT = "astro_transit_";
@@ -410,3 +412,44 @@ export function loadSemester(
     return null;
   }
 }
+
+// ── Consejo, sexo y registro de aciertos (SPEC-005 §5.6) ──────────────────────
+
+export interface CouncilCacheKey {
+  start_date: string;
+  end_date: string;
+  tz_name: string | null;
+  sex: BaziSex | null;
+}
+
+export function saveCouncil(
+  _id: string,
+  _key: CouncilCacheKey,
+  _data: CouncilResponse,
+): void {
+  throw new Error("pendiente");
+}
+
+export function loadCouncil(
+  _id: string,
+  _key: CouncilCacheKey,
+): CouncilResponse | null {
+  throw new Error("pendiente");
+}
+
+export function saveSex(_id: string, _sex: BaziSex | null): void {
+  throw new Error("pendiente");
+}
+
+export function loadSex(_id: string): BaziSex | null {
+  throw new Error("pendiente");
+}
+
+export function saveLog(_id: string, _entries: LogEntry[]): boolean {
+  throw new Error("pendiente");
+}
+
+export function loadLog(_id: string): LogEntry[] {
+  throw new Error("pendiente");
+}
+
