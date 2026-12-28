@@ -23,6 +23,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from astro.models import (
     BirthData, TransitRequest, ChartResponse, TransitResponse, SolarReturnRequest,
     MundaneRequest, MundaneResponse, CountryInfo, CalendarResponse, PlaceHit,
+    CouncilRequest, CouncilResponse,
 )
 from astro.chart import calculate_natal_chart, calculate_solar_return, detect_ephe_mode
 from astro.transits import calculate_transit_timeline
@@ -31,6 +32,8 @@ from astro.national import NATIONAL_CHARTS, compute_national_planets
 from astro.calendar import compute_daily_calendar
 from astro.places import get_index
 from astro.cache import transit_lru, transit_cache_key
+from astro.bazi import compute_bazi
+from astro.numerology import compute_numerology
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -445,3 +448,28 @@ async def get_calendar(request: Request, year: int, month: int):
         _track("calendar.compute.error", duration_ms=duration_ms, year=year, month=month)
         _capture_exc(exc)
         raise HTTPException(status_code=500, detail="Error en calendario astrológico")
+
+
+@app.post("/api/council", response_model=CouncilResponse)
+@limiter.limit("10/minute")
+async def get_council(request: Request, body: CouncilRequest):
+    """
+    Calcula el consejo (BaZi con términos solares reales y numerología Phillips).
+    No registra datos de nacimiento en logs.
+    """
+    t0 = time.perf_counter()
+    try:
+        payload = body.model_dump()
+        bazi = await run_compute(compute_bazi, payload)
+        numerology = compute_numerology(body.birth_date)
+        duration_ms = int((time.perf_counter() - t0) * 1000)
+        _track("council.compute.success", duration_ms=duration_ms)
+        return {"bazi": bazi, "numerology": numerology}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        duration_ms = int((time.perf_counter() - t0) * 1000)
+        logger.error("Error en cálculo de consejo: %s", type(exc).__name__)
+        _track("council.compute.error", duration_ms=duration_ms)
+        _capture_exc(exc)
+        raise HTTPException(status_code=500, detail="Error en cálculo de consejo")
