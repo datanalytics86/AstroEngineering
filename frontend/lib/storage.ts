@@ -11,6 +11,11 @@ const PREFIX_CALENDAR = "astro_calendar_v2:";
 const PREFIX_RESIDENCE = "astro_residence_";
 const PREFIX_SEMESTER_BASE = "astro_semester_";
 const PREFIX_SEMESTER = `${PREFIX_SEMESTER_BASE}v1:`;
+const PREFIX_COUNCIL_BASE = "astro_council_";
+const PREFIX_COUNCIL = `${PREFIX_COUNCIL_BASE}v1:`;
+const PREFIX_SEX = "astro_sex_";
+const PREFIX_LOG_BASE = "astro_log_";
+const PREFIX_LOG = `${PREFIX_LOG_BASE}v1:`;
 
 function uid(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -214,6 +219,20 @@ function isSemesterKeyForChart(key: string, id: string): boolean {
   return unversioned === id;
 }
 
+function isCouncilKeyForChart(key: string, id: string): boolean {
+  if (!key.startsWith(PREFIX_COUNCIL_BASE)) return false;
+  const rest = key.slice(PREFIX_COUNCIL_BASE.length);
+  const unversioned = rest.replace(/^v\d+:/, "");
+  return unversioned === id;
+}
+
+function isLogKeyForChart(key: string, id: string): boolean {
+  if (!key.startsWith(PREFIX_LOG_BASE)) return false;
+  const rest = key.slice(PREFIX_LOG_BASE.length);
+  const unversioned = rest.replace(/^v\d+:/, "");
+  return unversioned === id;
+}
+
 export function listCharts(): SavedChartMeta[] {
   try {
     const keys = Object.keys(localStorage);
@@ -254,12 +273,17 @@ export function deleteChart(id: string): void {
   localStorage.removeItem(PREFIX_BIRTH + id);
   localStorage.removeItem(PREFIX_RESIDENCE + id);
   localStorage.removeItem(PREFIX_SEMESTER + id);
+  localStorage.removeItem(PREFIX_COUNCIL + id);
+  localStorage.removeItem(PREFIX_SEX + id);
+  localStorage.removeItem(PREFIX_LOG + id);
   Object.keys(localStorage)
     .filter(
       (k) =>
         isTransitKeyForChart(k, id) ||
         isSolarReturnKeyForChart(k, id) ||
-        isSemesterKeyForChart(k, id),
+        isSemesterKeyForChart(k, id) ||
+        isCouncilKeyForChart(k, id) ||
+        isLogKeyForChart(k, id),
     )
     .forEach((k) => localStorage.removeItem(k));
 }
@@ -293,11 +317,12 @@ export function unlockPro(
 // ── Housekeeping ──────────────────────────────────────────────────────────────
 
 function pruneStorage(): void {
-  // Solo borra cachés que se pueden recalcular. Nunca cartas, datos de nacimiento ni residencia.
+  // Solo borra cachés que se pueden recalcular. Nunca cartas, datos de nacimiento, residencia, sexo ni registro.
   Object.keys(localStorage)
     .filter(
       (k) =>
         k.startsWith(PREFIX_SEMESTER_BASE) ||
+        k.startsWith(PREFIX_COUNCIL_BASE) ||
         k.startsWith(PREFIX_TRANSIT) ||
         k.startsWith(PREFIX_SR_BASE),
     )
@@ -422,34 +447,147 @@ export interface CouncilCacheKey {
   sex: BaziSex | null;
 }
 
+interface CouncilCacheEntry {
+  key: CouncilCacheKey;
+  data: CouncilResponse;
+}
+
+const VALID_LOG_KINDS = new Set(["clave", "control"]);
+const VALID_LOG_TONES = new Set(["roce", "apoyo", "foco"]);
+const VALID_LOG_AGREEMENTS = new Set(["coinciden", "difieren", "sin_senal"]);
+const VALID_LOG_ANSWERS = new Set(["si", "parte", "no"]);
+
+function isValidLogEntry(value: unknown): value is LogEntry {
+  if (typeof value !== "object" || value === null) return false;
+  const e = value as Record<string, unknown>;
+  return (
+    typeof e.id === "string" &&
+    typeof e.kind === "string" &&
+    VALID_LOG_KINDS.has(e.kind) &&
+    typeof e.start === "string" &&
+    typeof e.end === "string" &&
+    (e.tone === null || (typeof e.tone === "string" && VALID_LOG_TONES.has(e.tone))) &&
+    (e.agreement === null ||
+      (typeof e.agreement === "string" && VALID_LOG_AGREEMENTS.has(e.agreement))) &&
+    typeof e.created === "string" &&
+    (e.answer === null ||
+      (typeof e.answer === "string" && VALID_LOG_ANSWERS.has(e.answer))) &&
+    (e.answered === null || typeof e.answered === "string")
+  );
+}
+
 export function saveCouncil(
-  _id: string,
-  _key: CouncilCacheKey,
-  _data: CouncilResponse,
+  id: string,
+  key: CouncilCacheKey,
+  data: CouncilResponse,
 ): void {
-  throw new Error("pendiente");
+  const storageKey = PREFIX_COUNCIL + id;
+  const serialized = JSON.stringify({ key, data } satisfies CouncilCacheEntry);
+  try {
+    localStorage.setItem(storageKey, serialized);
+  } catch {
+    pruneStorage();
+    try {
+      localStorage.setItem(storageKey, serialized);
+    } catch {
+      /* sin espacio: se usará solo en memoria */
+    }
+  }
 }
 
 export function loadCouncil(
-  _id: string,
-  _key: CouncilCacheKey,
+  id: string,
+  key: CouncilCacheKey,
 ): CouncilResponse | null {
-  throw new Error("pendiente");
+  try {
+    const raw = localStorage.getItem(PREFIX_COUNCIL + id);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const entry = parsed as Partial<CouncilCacheEntry>;
+    if (
+      typeof entry.key !== "object" ||
+      entry.key === null ||
+      typeof entry.data !== "object" ||
+      entry.data === null
+    ) {
+      return null;
+    }
+    if (
+      entry.key.start_date !== key.start_date ||
+      entry.key.end_date !== key.end_date ||
+      entry.key.tz_name !== key.tz_name ||
+      entry.key.sex !== key.sex
+    ) {
+      return null;
+    }
+    return entry.data;
+  } catch {
+    return null;
+  }
 }
 
-export function saveSex(_id: string, _sex: BaziSex | null): void {
-  throw new Error("pendiente");
+export function saveSex(id: string, sex: BaziSex | null): void {
+  const storageKey = PREFIX_SEX + id;
+  if (sex === null) {
+    try {
+      localStorage.removeItem(storageKey);
+    } catch {
+      /* ignorar si localStorage no está disponible */
+    }
+    return;
+  }
+  const serialized = JSON.stringify(sex);
+  try {
+    localStorage.setItem(storageKey, serialized);
+  } catch {
+    pruneStorage();
+    try {
+      localStorage.setItem(storageKey, serialized);
+    } catch {
+      /* sin espacio: se mantiene solo en memoria */
+    }
+  }
 }
 
-export function loadSex(_id: string): BaziSex | null {
-  throw new Error("pendiente");
+export function loadSex(id: string): BaziSex | null {
+  try {
+    const raw = localStorage.getItem(PREFIX_SEX + id);
+    if (!raw) return null;
+    if (raw === "F" || raw === "M") return raw;
+    const parsed: unknown = JSON.parse(raw);
+    return parsed === "F" || parsed === "M" ? parsed : null;
+  } catch {
+    return null;
+  }
 }
 
-export function saveLog(_id: string, _entries: LogEntry[]): boolean {
-  throw new Error("pendiente");
+export function saveLog(id: string, entries: LogEntry[]): boolean {
+  const storageKey = PREFIX_LOG + id;
+  const serialized = JSON.stringify(entries);
+  try {
+    localStorage.setItem(storageKey, serialized);
+    return true;
+  } catch {
+    pruneStorage();
+    try {
+      localStorage.setItem(storageKey, serialized);
+      return true;
+    } catch {
+      return false;
+    }
+  }
 }
 
-export function loadLog(_id: string): LogEntry[] {
-  throw new Error("pendiente");
+export function loadLog(id: string): LogEntry[] {
+  try {
+    const raw = localStorage.getItem(PREFIX_LOG + id);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidLogEntry);
+  } catch {
+    return [];
+  }
 }
 
