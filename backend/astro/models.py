@@ -433,3 +433,147 @@ class CalendarMonth(BaseModel):
 
 class CalendarResponse(BaseModel):
     months: list[CalendarMonth]
+
+
+# ── El consejo (BaZi y numerología Phillips, SPEC-005) ───────────────────────
+
+def _validate_iso_date_in_range(v: str, label: str) -> date:
+    """Valida que la fecha ISO exista y su año esté entre 1800 y 2200."""
+    try:
+        parsed = date.fromisoformat(v)
+    except ValueError as exc:
+        raise ValueError(f"{label} inválida: {exc}") from exc
+    if not (1800 <= parsed.year <= 2200):
+        raise ValueError(f"{label} fuera del rango soportado (1800-2200)")
+    return parsed
+
+
+def _validate_iana_tz(v: Optional[str]) -> Optional[str]:
+    """Valida una zona horaria IANA opcional."""
+    if v is None:
+        return None
+    try:
+        ZoneInfo(v)
+    except (ZoneInfoNotFoundError, KeyError, ValueError) as exc:
+        raise ValueError(f"Zona horaria IANA inválida: {v}") from exc
+    return v
+
+
+class CouncilRequest(BaseModel):
+    """Solicitud del consejo (sin nombre, ciudad ni latitud)."""
+    birth_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    birth_time: str = Field(..., pattern=r"^\d{2}:\d{2}$")
+    birth_time_known: bool = True
+    longitude: float = Field(..., ge=-180, le=180)
+    timezone_offset: float = Field(..., ge=-14, le=14)
+    tz_name: Optional[TzNameStr] = None
+    sex: Optional[Literal["F", "M"]] = None
+    residence_tz: Optional[TzNameStr] = None
+    start_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+    @field_validator("birth_date")
+    @classmethod
+    def validate_council_birth_date(cls, v: str) -> str:
+        _validate_iso_date_in_range(v, "birth_date")
+        return v
+
+    @field_validator("birth_time")
+    @classmethod
+    def validate_council_birth_time(cls, v: str) -> str:
+        hh, mm = map(int, v.split(":"))
+        if not (0 <= hh <= 23 and 0 <= mm <= 59):
+            raise ValueError(f"birth_time inválida: {v}")
+        return v
+
+    @field_validator("tz_name", "residence_tz")
+    @classmethod
+    def validate_council_tz(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_iana_tz(v)
+
+    @model_validator(mode="after")
+    def validate_council_window(self) -> "CouncilRequest":
+        start = _validate_iso_date_in_range(self.start_date, "start_date")
+        end = _validate_iso_date_in_range(self.end_date, "end_date")
+        days = (end - start).days
+        if not (1 <= days <= 366):
+            raise ValueError("El rango entre start_date y end_date debe ser de 1 a 366 días")
+        return self
+
+
+class BaziPillar(BaseModel):
+    stem: str
+    branch: str
+    element: str
+    polarity: Literal["yang", "yin"]
+    animal: str
+    hidden: list[str]
+    ten_god: Optional[str] = None
+
+
+class BaziPillars(BaseModel):
+    year: BaziPillar
+    month: BaziPillar
+    day: BaziPillar
+    hour: Optional[BaziPillar] = None
+
+
+class BaziAlternative(BaseModel):
+    reason: str
+    day: BaziPillar
+
+
+class BaziLuckCycle(BaseModel):
+    start: str
+    end: str
+    pillar: BaziPillar
+
+
+class BaziLuck(BaseModel):
+    direction: Literal["forward", "backward"]
+    start_years: int
+    start_months: int
+    approximate: bool
+    cycles: list[BaziLuckCycle]
+
+
+class BaziRelation(BaseModel):
+    kind: Literal["choque", "armonia", "castigo", "dano"]
+    pillar: Literal["year", "month", "day", "hour"]
+
+
+class BaziSegment(BaseModel):
+    start: str
+    end: str
+    pillar: BaziPillar
+    relations: list[BaziRelation]
+    tone: Literal["roce", "apoyo", "mixto", "parejo"]
+
+
+class BaziResult(BaseModel):
+    day_master: str
+    pillars: BaziPillars
+    alternatives: list[BaziAlternative]
+    warnings: list[str]
+    true_solar_time: Optional[str] = None
+    luck: Optional[BaziLuck] = None
+    months: list[BaziSegment]
+    years: list[BaziSegment]
+
+
+class NumerologyArrow(BaseModel):
+    digits: list[int]
+    state: Literal["complete", "empty"]
+
+
+class NumerologyResult(BaseModel):
+    school: Literal["phillips"]
+    ruling_number: int
+    digit_counts: dict[str, int]
+    arrows: list[NumerologyArrow]
+    first_peak_age: int
+
+
+class CouncilResponse(BaseModel):
+    bazi: BaziResult
+    numerology: NumerologyResult
