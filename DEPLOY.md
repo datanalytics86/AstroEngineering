@@ -1,6 +1,6 @@
 # AstroEngine Pro — Deploy & Ops (2026-08)
 
-Guía corta y **actual**. Los documentos `GAP_ANALYSIS_DEPLOY.md` y `AUDIT_DEPLOY.md` son históricos; ver su sección superior “Estado 2026-08”.
+Guía corta y **actual**.
 
 ## Producción
 
@@ -91,7 +91,6 @@ Verificado contra producción (no contra dashboards):
 | `GET /api/calendar?year=2026&month=8` | 200 |
 | `GET /api/mundane/countries` | 200 |
 | Headers FE | CSP, nosniff, DENY, Referrer-Policy, Permissions-Policy |
-| `/geopolitica` `/calendario` | `noindex,nofollow` + `robots.txt` Disallow |
 | Pro paywall | Hasta este deploy: soft unlock + pregunta “¿pagarías $2.99?”. Checkout Stripe queda listo; se enciende con `STRIPE_SECRET_KEY`. |
 
 Cold start: keepalive cada 10 min + ping `/api/health` al abrir el sitio (una vez por pestaña).
@@ -127,7 +126,6 @@ curl -s -X POST "https://astro-engineering.vercel.app/api/chart" \
   -H "Content-Type: application/json" \
   -d '{"name":"Smoke","birth_date":"1990-05-15","birth_time":"14:30","latitude":-33.4489,"longitude":-70.6693,"timezone_offset":-4}'
 
-curl -s "https://astro-engineering.vercel.app/api/calendar?year=2026&month=8"
 
 # API directa: GET /health (sin proxy key). POST /api/* en production = 403 sin X-Astro-Proxy-Key.
 curl -s https://astroengine-backend.onrender.com/health
@@ -137,8 +135,7 @@ curl -s https://astroengine-backend.onrender.com/health
 
 - Portada → `/nueva` → calcular carta
 - Tránsitos de una carta guardada
-- `/calendario` (rápidos + lentos)
-- `/geopolitica` (modo mundial)
+- `/semestre` de una carta, con y sin acceso del dueño
 - ES/EN sin claves rotas
 - Consola: cero errores propios de la app
 

@@ -2,7 +2,7 @@ import { createElement, type ReactElement } from "react";
 import type { DocumentProps } from "@react-pdf/renderer";
 import type { TierMinus1Content } from "./types";
 import { trackLearning } from "./learning";
-import { getSampleYearMap, type YearMapContent } from "./year-map";
+import type { YearMapContent } from "./year-map";
 
 export function slugifyPdfName(name: string): string {
   const slug = name
@@ -36,10 +36,6 @@ export async function downloadTierMinus1Pdf(content: TierMinus1Content): Promise
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
   trackLearning("pdf_downloaded", { lang: content.lang });
-}
-
-export async function downloadProSamplePdf(lang: "es" | "en" = "es"): Promise<void> {
-  await downloadProYearPdf(getSampleYearMap(lang));
 }
 
 export async function downloadProYearPdf(content: YearMapContent): Promise<void> {

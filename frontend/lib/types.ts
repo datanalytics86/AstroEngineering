@@ -403,103 +403,10 @@ export type ClickTarget =
   | { type: "house"; house: HouseCusp }
   | { type: "angle"; name: "ASC" | "DSC" | "MC" | "IC"; longitude: number; sign: string; degree_display: string }
 
-// ── Mundane (astrología mundial / geopolítica) ─────────────────────────────────
-
-export interface MundaneSkyBody {
-  name: string;
-  symbol: string;
-  longitude: number;          // 0-360, eclíptica
-  sign: string;
-  sign_symbol: string;
-  degree_in_sign: number;
-  degree_display: string;
-  retrograde: boolean;
-  speed: number;
-}
-
-export type MundaneMatchType = "exact" | "phase";
-
-export interface MundaneAnalog {
-  id: string;                 // enlaza con el corpus bilingüe (mundane-corpus.ts)
-  date: string;               // "YYYY-MM-DD"
-  region: string;
-  tags: string[];
-  sky: MundaneSkyBody[];
-  match_type: MundaneMatchType;   // "exact" (mismo aspecto) | "phase" (misma pareja, otra fase del ciclo)
-  event_aspect: string | null;    // aspecto real del evento histórico (firmas de aspecto)
-}
-
-export interface NatalImpact {
-  config_id: string;
-  natal_planet: string;
-  body: string;
-  aspect: string;
-  orb: number;
-  importance: ImportanceLevel;
-}
+// ── Calendario astrológico diario ───────────────────────────────────────────
 
 export type EclipseType = "solar" | "lunar";
 export type EclipseSubtype = "total" | "anular" | "parcial" | "penumbral";
-
-export interface AlignmentComponent {
-  bodies: string[];          // par de cuerpos, ej. ["Júpiter", "Urano"]
-  aspect: string;
-  exact_date: string;        // "YYYY-MM-DD" — fecha exacta de ESE par individual
-  orb: number;               // orbe recomputado en la exact_date del alineamiento
-}
-
-export interface MundaneConfiguration {
-  id: string;
-  exact_date: string;         // "YYYY-MM-DD"
-  kind: "aspect" | "ingress" | "trigger" | "eclipse" | "alignment";
-  bodies: string[];
-  aspect: string | null;
-  sign: string | null;
-  longitudes: Record<string, number>;
-  signature: Record<string, unknown>;
-  sky: MundaneSkyBody[];
-  analogs: MundaneAnalog[];
-  themes: string[];           // temas agregados de LOS ANÁLOGOS de esta configuración (máx 6)
-  window_start?: string;      // disparadores: primer día con orbe <= 2° / alineamientos: 1ª fecha exacta componente
-  window_end?: string;        // disparadores: último día con orbe <= 2° / alineamientos: última fecha exacta componente
-  eclipse_type?: EclipseType | null;         // eclipses: "solar" | "lunar"
-  eclipse_subtype?: EclipseSubtype | null;   // eclipses: "total" | "anular" | "parcial" | "penumbral"
-  components?: AlignmentComponent[] | null;      // alineamientos: aspectos de par que lo componen
-  alignment_degree?: number | null;              // alineamientos: grado-en-signo común, si todos coinciden (±2.5°)
-}
-
-export interface CyclicIndexPoint {
-  month: string;              // "YYYY-MM"
-  value: number;               // suma de separaciones angulares (0-180°) de los 10 pares lentos
-}
-
-// ── Impacto por país (cartas nacionales, tradición de Campion) ────────────────
-
-export interface CountryInfo {
-  id: string;
-  name_es: string;
-  name_en: string;
-}
-
-export interface NationalChartNote {
-  es: string;
-  en: string;
-}
-
-export interface MundaneResponse {
-  start_date: string;
-  end_date: string;
-  configurations: MundaneConfiguration[];
-  probable_themes: string[];
-  natal_impacts: NatalImpact[];
-  cyclic_index: CyclicIndexPoint[];
-  national_impacts?: NatalImpact[];
-  national_planets?: PlanetPosition[];
-  national_chart_note?: NationalChartNote | null;
-}
-
-// ── Calendario astrológico diario ───────────────────────────────────────────
-
 export type CalendarEventType = "ingress" | "moon_phase" | "station" | "aspect" | "eclipse";
 export type MoonPhaseName = "nueva" | "creciente" | "llena" | "menguante";
 export type StationType = "retrograde" | "direct";
@@ -551,8 +458,4 @@ export interface CalendarMonth {
   month: number;
   days: CalendarDay[];
   slow: CalendarSlowSegment[];
-}
-
-export interface CalendarResponse {
-  months: CalendarMonth[];
 }

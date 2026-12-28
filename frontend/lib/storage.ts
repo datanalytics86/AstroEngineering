@@ -1,4 +1,4 @@
-import type { ChartResponse, BirthData, TransitResponse, MundaneResponse, CalendarResponse } from "./types";
+import type { ChartResponse, BirthData, TransitResponse } from "./types";
 import type { SavedResidence } from "./semester";
 import type { BaziSex, CouncilResponse } from "./council";
 import type { LogEntry } from "./hitlog";
@@ -6,8 +6,6 @@ import type { LogEntry } from "./hitlog";
 const PREFIX_CHART   = "astro_chart_";
 const PREFIX_TRANSIT = "astro_transit_";
 const PREFIX_BIRTH   = "astro_birth_";
-const PREFIX_MUNDANE = "astro_mundane_v6:";
-const PREFIX_CALENDAR = "astro_calendar_v2:";
 const PREFIX_RESIDENCE = "astro_residence_";
 const PREFIX_SEMESTER_BASE = "astro_semester_";
 const PREFIX_SEMESTER = `${PREFIX_SEMESTER_BASE}v1:`;
@@ -111,77 +109,6 @@ export function loadSolarReturn(id: string): ChartResponse | null {
     const s = localStorage.getItem(PREFIX_SR + id);
     return s ? JSON.parse(s) : null;
   } catch { return null; }
-}
-
-// ── Mundane (astrología mundial / geopolítica) ────────────────────────────────
-// Caché v2: invalida las respuestas guardadas con el corpus histórico viejo
-// (16 eventos, sin match_type/themes/cyclic_index) cuando se despliega este
-// corpus ampliado y verificado (52 eventos).
-// Caché v3: invalida v2 al añadir los disparadores rápidos de Marte (kind
-// "trigger", window_start/window_end) — la forma de la respuesta cambió.
-// Caché v4: invalida v3 al añadir eclipses (kind "eclipse").
-// Caché v5: invalida v4 al añadir el modo "impacto por país" (national_impacts
-// /national_planets/national_chart_note en la respuesta).
-
-export type MundaneMode = "world" | "natal" | "country";
-
-// `id` es la carta guardada (modo "natal") o el id de país (modo "country");
-// null/"" en modo "world".
-function mundaneKey(year: number, mode: MundaneMode, id: string | null): string {
-  return `${PREFIX_MUNDANE}${year}_${mode}_${id ?? "world"}`;
-}
-
-export function saveMundane(
-  year: number,
-  mode: MundaneMode,
-  id: string | null,
-  data: MundaneResponse,
-): void {
-  const key = mundaneKey(year, mode, id);
-  try {
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch {
-    pruneStorage();
-    try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* sin espacio: se usará solo en memoria */ }
-  }
-}
-
-export function loadMundane(
-  year: number,
-  mode: MundaneMode,
-  id: string | null,
-): MundaneResponse | null {
-  try {
-    const str = localStorage.getItem(mundaneKey(year, mode, id));
-    return str ? JSON.parse(str) : null;
-  } catch {
-    return null;
-  }
-}
-
-// ── Calendario astrológico diario ────────────────────────────────────────────
-
-function calendarKey(year: number, month: number): string {
-  return `${PREFIX_CALENDAR}${year}_${month}`;
-}
-
-export function saveCalendar(year: number, month: number, data: CalendarResponse): void {
-  const key = calendarKey(year, month);
-  try {
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch {
-    pruneStorage();
-    try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* sin espacio: se usará solo en memoria */ }
-  }
-}
-
-export function loadCalendar(year: number, month: number): CalendarResponse | null {
-  try {
-    const str = localStorage.getItem(calendarKey(year, month));
-    return str ? JSON.parse(str) : null;
-  } catch {
-    return null;
-  }
 }
 
 // ── Saved-chart list ─────────────────────────────────────────────────────────

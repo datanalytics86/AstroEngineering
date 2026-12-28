@@ -1,13 +1,13 @@
 # AstroEngine
 
-Aplicación web de ingeniería astrológica profesional. Calcula cartas natales con precisión astronómica real (Swiss Ephemeris), detecta aspectos entre planetas, genera pronósticos de tránsitos planetarios y retornos solares. Incluye página de bienvenida, interfaz bilingüe ES/EN y glosario interactivo.
+Aplicación web de ingeniería astrológica profesional. Calcula cartas natales con precisión astronómica real (Swiss Ephemeris), detecta aspectos entre planetas, muestra las fechas clave de los próximos 6 meses y las contrasta con BaZi y numerología. Interfaz en español e inglés.
 
 ## Stack
 
 | Capa      | Tecnología                                        |
 |-----------|---------------------------------------------------|
 | Backend   | Python 3.11 · FastAPI · pyswisseph · slowapi      |
-| Frontend  | Next.js 14 · TypeScript · Tailwind · SVG puro     |
+| Frontend  | Next.js 16 · React 19 · TypeScript · Tailwind · Node 24 |
 | Deploy    | Docker (local) · Vercel (frontend) · Render (backend) |
 
 ## Inicio rápido (Docker)
@@ -34,13 +34,15 @@ cd frontend && npm install && npm run dev
 
 | Método | Ruta                     | Rate limit | Descripción                          |
 |--------|--------------------------|------------|--------------------------------------|
-| GET    | /health                  | 10/min     | Health check                         |
+| GET    | /health                  | sin límite | Health check                         |
 | POST   | /api/chart               | 20/min     | Carta natal                          |
 | POST   | /api/transits            | 5/min      | Tránsitos (año actual + 4 años)      |
 | POST   | /api/solar-return        | 10/min     | Retorno solar                        |
-| POST   | /api/mundane             | 5/min      | Geopolítica / astrología mundial     |
-| GET    | /api/mundane/countries   | 10/min     | Países (cartas nacionales)           |
-| GET    | /api/calendar            | 10/min     | Calendario diario (mes + 2 siguientes) |
+| POST   | /api/council             | 10/min     | BaZi y numerología                   |
+| GET    | /api/places              | 30/min     | Búsqueda de ciudades                 |
+| POST   | /api/mundane             | 5/min      | Astrología mundial (sin pantalla)    |
+| GET    | /api/mundane/countries   | 10/min     | Países (sin pantalla)                |
+| GET    | /api/calendar            | 10/min     | Calendario diario, para las guías    |
 
 ## Deployment a producción
 
@@ -64,7 +66,7 @@ cd frontend && npm install && npm run dev
 2. Env var: `NEXT_PUBLIC_API_URL=https://astroengine-backend.onrender.com` (**sin** trailing slash; host que sirve `/api/*`)
 3. (Opcional) `NEXT_PUBLIC_SENTRY_DSN` — fail-soft si falta
 
-`GAP_ANALYSIS_DEPLOY.md` y `AUDIT_DEPLOY.md` son históricos; ver su sección **Estado 2026-08**. Documentación de producto: `CLAUDE.md`.
+Documentación de producto: `CLAUDE.md`.
 
 **TIER 1 learning:** [`docs/MVP_METRICS.md`](./docs/MVP_METRICS.md) · test de 5 usuarios: [`docs/FIVE_USER_TEST.md`](./docs/FIVE_USER_TEST.md).
 
