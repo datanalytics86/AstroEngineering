@@ -1,0 +1,410 @@
+{
+ "version": 1,
+ "nota": "Textos propios del proyecto. El origen de cada idea está en docs/consejo/fuentes.md.",
+ "grupo_de_dios": {
+  "bi_jian": "pares",
+  "jie_cai": "pares",
+  "shi_shen": "expresion",
+  "shang_guan": "expresion",
+  "pian_cai": "dinero",
+  "zheng_cai": "dinero",
+  "qi_sha": "autoridad",
+  "zheng_guan": "autoridad",
+  "pian_yin": "respaldo",
+  "zheng_yin": "respaldo"
+ },
+ "meses": {
+  "pares": {
+   "es": {
+    "tema": "Pares y competencia",
+    "consejo": "Deja por escrito quién hace y paga qué"
+   },
+   "en": {
+    "tema": "Peers and competition",
+    "consejo": "Put in writing who does and pays what"
+   }
+  },
+  "expresion": {
+   "es": {
+    "tema": "Producir y mostrar",
+    "consejo": "Termina algo y muéstralo"
+   },
+   "en": {
+    "tema": "Making and showing",
+    "consejo": "Finish something and show it"
+   }
+  },
+  "dinero": {
+   "es": {
+    "tema": "Dinero y recursos",
+    "consejo": "Ordena cobros, pagos y gastos"
+   },
+   "en": {
+    "tema": "Money and resources",
+    "consejo": "Sort out income, payments and spending"
+   }
+  },
+  "autoridad": {
+   "es": {
+    "tema": "Exigencias y jefaturas",
+    "consejo": "Cumple los plazos antes de pedir cambios"
+   },
+   "en": {
+    "tema": "Demands and authority",
+    "consejo": "Meet your deadlines before asking for changes"
+   }
+  },
+  "respaldo": {
+   "es": {
+    "tema": "Apoyo y estudio",
+    "consejo": "Pide consejo y prepara lo que viene"
+   },
+   "en": {
+    "tema": "Support and study",
+    "consejo": "Ask for advice and prepare what comes next"
+   }
+  }
+ },
+ "areas": {
+  "year": {
+   "es": "tu entorno familiar",
+   "en": "your family circle"
+  },
+  "month": {
+   "es": "tu trabajo",
+   "en": "your work"
+  },
+  "day": {
+   "es": "tu vida de pareja",
+   "en": "your relationship"
+  },
+  "hour": {
+   "es": "tus proyectos",
+   "en": "your projects"
+  }
+ },
+ "relaciones": {
+  "choque": {
+   "es": "Choca con {areas}.",
+   "en": "Clashes with {areas}."
+  },
+  "armonia": {
+   "es": "Armoniza con {areas}.",
+   "en": "Harmonizes with {areas}."
+  },
+  "castigo": {
+   "es": "Roce menor con {areas}.",
+   "en": "Minor friction with {areas}."
+  },
+  "dano": {
+   "es": "Desgaste con {areas}.",
+   "en": "Wear and tear with {areas}."
+  },
+  "ninguna": {
+   "es": "Sin choques ni armonías con tu carta.",
+   "en": "No clashes or harmonies with your chart."
+  }
+ },
+ "acuerdo": {
+  "coinciden": {
+   "es": "El BaZi coincide",
+   "en": "BaZi agrees"
+  },
+  "difieren": {
+   "es": "El BaZi difiere",
+   "en": "BaZi disagrees"
+  },
+  "sin_senal": {
+   "es": "El BaZi no marca nada especial",
+   "en": "BaZi shows nothing special"
+  }
+ },
+ "elementos": {
+  "madera": {
+   "es": "Madera",
+   "en": "Wood"
+  },
+  "fuego": {
+   "es": "Fuego",
+   "en": "Fire"
+  },
+  "tierra": {
+   "es": "Tierra",
+   "en": "Earth"
+  },
+  "metal": {
+   "es": "Metal",
+   "en": "Metal"
+  },
+  "agua": {
+   "es": "Agua",
+   "en": "Water"
+  }
+ },
+ "animales": {
+  "rata": {
+   "es": "Rata",
+   "en": "Rat"
+  },
+  "buey": {
+   "es": "Buey",
+   "en": "Ox"
+  },
+  "tigre": {
+   "es": "Tigre",
+   "en": "Tiger"
+  },
+  "conejo": {
+   "es": "Conejo",
+   "en": "Rabbit"
+  },
+  "dragón": {
+   "es": "Dragón",
+   "en": "Dragon"
+  },
+  "serpiente": {
+   "es": "Serpiente",
+   "en": "Snake"
+  },
+  "caballo": {
+   "es": "Caballo",
+   "en": "Horse"
+  },
+  "cabra": {
+   "es": "Cabra",
+   "en": "Goat"
+  },
+  "mono": {
+   "es": "Mono",
+   "en": "Monkey"
+  },
+  "gallo": {
+   "es": "Gallo",
+   "en": "Rooster"
+  },
+  "perro": {
+   "es": "Perro",
+   "en": "Dog"
+  },
+  "cerdo": {
+   "es": "Cerdo",
+   "en": "Pig"
+  }
+ },
+ "avisos": {
+  "clock_vs_solar": {
+   "es": "Con la hora del reloj, tu pilar de la hora o del día sería otro. Usamos la hora solar de tu lugar de nacimiento.",
+   "en": "By clock time, your hour or day pillar would be different. We use solar time at your birthplace."
+  },
+  "hour_boundary": {
+   "es": "Naciste a 15 minutos o menos de un cambio de hora china. Si tu hora no es exacta, ese pilar puede cambiar.",
+   "en": "You were born within 15 minutes of a Chinese hour change. If your time is not exact, that pillar may change."
+  },
+  "solar_term": {
+   "es": "Naciste a un día o menos de un cambio de mes chino. El cálculo es exacto, pero depende de tu hora.",
+   "en": "You were born within a day of a Chinese month change. The calculation is exact, but it depends on your time."
+  },
+  "ambiguous_dst": {
+   "es": "Tu hora ocurrió dos veces por un cambio de horario. Usamos la primera.",
+   "en": "Your time happened twice because of a clock change. We use the first one."
+  },
+  "nonexistent_dst": {
+   "es": "Tu hora no existió por un cambio de horario. Revisa el dato.",
+   "en": "Your time did not exist because of a clock change. Please check it."
+  },
+  "day_change_23": {
+   "es": "Naciste entre las 23:00 y las 24:00, hora solar. Otra escuela cambia el día a las 23:00: tu pilar del día sería {pilar}.",
+   "en": "You were born between 23:00 and 24:00 solar time. Another school changes the day at 23:00: your day pillar would be {pilar}."
+  }
+ },
+ "regente": {
+  "2": {
+   "es": {
+    "tema": "Sensibilidad y apoyo",
+    "consejo": "Rindes mejor acompañando y mediando."
+   },
+   "en": {
+    "tema": "Sensitivity and support",
+    "consejo": "You do best when supporting and mediating."
+   }
+  },
+  "3": {
+   "es": {
+    "tema": "Razonamiento y memoria",
+    "consejo": "Piensas rápido. Baja a tierra lo que planeas."
+   },
+   "en": {
+    "tema": "Reasoning and memory",
+    "consejo": "You think fast. Bring your plans down to earth."
+   }
+  },
+  "4": {
+   "es": {
+    "tema": "Orden y práctica",
+    "consejo": "Aprendes haciendo. Deja espacio para descansar."
+   },
+   "en": {
+    "tema": "Order and practice",
+    "consejo": "You learn by doing. Leave room to rest."
+   }
+  },
+  "5": {
+   "es": {
+    "tema": "Libertad y expresión",
+    "consejo": "Necesitas margen para moverte y decir lo que sientes."
+   },
+   "en": {
+    "tema": "Freedom and expression",
+    "consejo": "You need room to move and say what you feel."
+   }
+  },
+  "6": {
+   "es": {
+    "tema": "Creatividad y responsabilidad",
+    "consejo": "Creas cuidando a otros. No cargues con todo."
+   },
+   "en": {
+    "tema": "Creativity and responsibility",
+    "consejo": "You create by caring for others. Don't carry it all."
+   }
+  },
+  "7": {
+   "es": {
+    "tema": "Aprender de la experiencia",
+    "consejo": "Aprendes viviéndolo y después lo enseñas."
+   },
+   "en": {
+    "tema": "Learning from experience",
+    "consejo": "You learn by living it and then you teach it."
+   }
+  },
+  "8": {
+   "es": {
+    "tema": "Independencia y criterio",
+    "consejo": "Decides mejor con autonomía. Muestra también el afecto."
+   },
+   "en": {
+    "tema": "Independence and judgment",
+    "consejo": "You decide best with autonomy. Show affection too."
+   }
+  },
+  "9": {
+   "es": {
+    "tema": "Ideales y servicio",
+    "consejo": "Te mueven las causas. Cuida tu dinero."
+   },
+   "en": {
+    "tema": "Ideals and service",
+    "consejo": "Causes move you. Look after your money."
+   }
+  },
+  "10": {
+   "es": {
+    "tema": "Adaptabilidad e influencia",
+    "consejo": "Te ajustas rápido. Elige dónde profundizar."
+   },
+   "en": {
+    "tema": "Adaptability and influence",
+    "consejo": "You adjust quickly. Choose where to go deep."
+   }
+  },
+  "11": {
+   "es": {
+    "tema": "Intuición e inspiración",
+    "consejo": "Captas lo que otros no ven. Busca calma para decidir."
+   },
+   "en": {
+    "tema": "Intuition and inspiration",
+    "consejo": "You notice what others miss. Find calm before deciding."
+   }
+  },
+  "22": {
+   "es": {
+    "tema": "Obras grandes y liderazgo",
+    "consejo": "Puedes construir a gran escala. Hazlo por etapas."
+   },
+   "en": {
+    "tema": "Large works and leadership",
+    "consejo": "You can build on a large scale. Do it in stages."
+   }
+  }
+ },
+ "flechas": {
+  "123": {
+   "complete": {
+    "es": "Planificación: ordenas antes de actuar.",
+    "en": "Planning: you organize before you act."
+   }
+  },
+  "456": {
+   "complete": {
+    "es": "Voluntad: insistes hasta lograrlo.",
+    "en": "Willpower: you persist until it is done."
+   },
+   "empty": {
+    "es": "Expectativas: te frustras si esperas demasiado de otros.",
+    "en": "Expectations: you get frustrated when you expect too much of others."
+   }
+  },
+  "789": {
+   "complete": {
+    "es": "Actividad: necesitas moverte y hacer.",
+    "en": "Activity: you need to move and do things."
+   },
+   "empty": {
+    "es": "Pausa: te cuesta dar el primer paso.",
+    "en": "Pause: taking the first step is hard for you."
+   }
+  },
+  "147": {
+   "complete": {
+    "es": "Sentido práctico: se te dan bien las cosas concretas.",
+    "en": "Practical sense: you are good with concrete things."
+   },
+   "empty": {
+    "es": "Orden: te ayuda tener una rutina simple.",
+    "en": "Order: a simple routine helps you."
+   }
+  },
+  "258": {
+   "complete": {
+    "es": "Equilibrio emocional: entiendes lo que sienten los demás.",
+    "en": "Emotional balance: you understand what others feel."
+   },
+   "empty": {
+    "es": "Sensibilidad alta: lo que te dicen te afecta más.",
+    "en": "High sensitivity: what people say affects you more."
+   }
+  },
+  "369": {
+   "complete": {
+    "es": "Intelecto: razonas con facilidad y recuerdas bien.",
+    "en": "Intellect: you reason easily and remember well."
+   },
+   "empty": {
+    "es": "Memoria: te conviene anotar lo importante.",
+    "en": "Memory: it helps to write down what matters."
+   }
+  },
+  "159": {
+   "complete": {
+    "es": "Determinación: terminas lo que empiezas.",
+    "en": "Determination: you finish what you start."
+   },
+   "empty": {
+    "es": "Postergación: tiendes a dejar lo importante para después.",
+    "en": "Procrastination: you tend to put off what matters."
+   }
+  },
+  "357": {
+   "complete": {
+    "es": "Compasión: te pones en el lugar del otro.",
+    "en": "Compassion: you put yourself in others' shoes."
+   },
+   "empty": {
+    "es": "Espíritu crítico: necesitas comprobar antes de creer.",
+    "en": "Critical mind: you need to check before you believe."
+   }
+  }
+ }
+}

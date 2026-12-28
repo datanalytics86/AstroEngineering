@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referencia visual: el consejo (carta ficticia)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Mismos valores que app/globals.css. En el sitio usa las variables existentes, no copies estos números. */
+:root{--bg:oklch(0.145 0.022 252);--sel:oklch(0.235 0.03 252);--track:oklch(0.195 0.026 252);--ink:oklch(0.94 0.018 96);--ink-2:oklch(0.78 0.02 250);--line:oklch(0.38 0.022 252);--line-strong:oklch(0.50 0.03 220);--accent:oklch(0.82 0.07 198);--ember:oklch(0.76 0.11 52);--foco:oklch(0.72 0.018 250)}
+[data-theme=light]{--bg:oklch(0.965 0.012 96);--sel:oklch(0.995 0.006 96);--track:oklch(0.92 0.012 96);--ink:oklch(0.20 0.028 252);--ink-2:oklch(0.36 0.024 252);--line:oklch(0.82 0.014 250);--line-strong:oklch(0.62 0.02 230);--accent:oklch(0.38 0.07 230);--ember:oklch(0.42 0.12 48);--foco:oklch(0.42 0.022 252)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:30px 32px 24px}h2,h3,p{margin:0}ul{list-style:none;margin:0;padding:0}em{font-style:normal;color:var(--ink-2)}
+h2{font:400 clamp(26px,2.6vw,34px)/1.15 Fraunces,Georgia,serif;letter-spacing:-.015em}h3{font-size:17px;font-weight:600;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pill{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:none}.link{min-height:44px;padding:0;border:0;background:none;color:var(--accent);text-align:left}
+.roce{color:var(--ember)}.apoyo{color:var(--accent)}.foco,.mixto{color:var(--foco)}
+/* Tarjeta de fecha abierta, ya existe en el sitio: solo se agrega la última línea. */
+.card{max-width:390px;background:var(--sel);border:1px solid var(--line-strong);border-radius:11px 15px 13px 10px;padding:14px 18px 16px}.card>strong{display:block;font-size:19px;font-weight:600;margin-bottom:8px}.contacts li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;font-size:14px;margin-top:7px}.contacts b{font-weight:600}.contacts .bazi{border-top:1px solid var(--line);padding-top:9px;margin-top:10px}
+/* Sección nueva */
+.council{border-top:1px solid var(--line);margin-top:34px;padding-top:28px}.lead{margin-top:8px;font-size:17px;color:var(--ink-2);max-width:68ch}
+.two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"m p" "m n" "l l";grid-template-rows:auto 1fr auto;gap:36px 56px;margin-top:28px;align-items:start}.m{grid-area:m}.p{grid-area:p}.n{grid-area:n}.l{grid-area:l;border-top:1px solid var(--line);padding-top:26px}
+.months li{display:grid;grid-template-columns:128px minmax(0,1fr) minmax(0,1.05fr);gap:4px 20px;padding:12px 0;border-top:1px solid var(--line)}.months li:first-child{border:0;padding-top:0}.when{font-variant-numeric:tabular-nums;color:var(--ink-2)}.what strong{display:block;font-weight:600}.what em,.why{font-size:15px}.why{color:var(--ink-2)}.why b{display:block;font-weight:600}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.pillars li{display:flex;flex-direction:column;gap:6px}.pillars small{font-size:14px;color:var(--ink-2)}.han{font:400 38px/1.12 "Noto Serif SC","Songti SC",SimSun,serif}.pillars em{font-size:14px;line-height:1.3}
+.note{margin-top:16px;font-size:15px;color:var(--ink-2)}.ask{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.num{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:start}.num>b{font:400 66px/.92 Fraunces,Georgia,serif;font-variant-numeric:lining-nums}.num strong{display:block;font-weight:600}.num em{font-size:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,38px);grid-auto-rows:32px}.grid3 i{font-style:normal;display:grid;place-items:center;font-size:15px;border-top:1px solid var(--line);border-left:1px solid var(--line)}.grid3 i:nth-child(-n+3){border-top:0}.grid3 i:nth-child(3n+1){border-left:0}
+.q{font-size:19px;font-weight:600;line-height:1.3}
+footer{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;font-size:14px;line-height:1.5;color:var(--ink-2)}
+@media(max-width:860px){main{padding:22px 20px}.two{display:flex;flex-direction:column;align-items:stretch;gap:34px}.months li{grid-template-columns:minmax(0,1fr);gap:3px}.when{font-size:15px}.why b{display:inline}.pillars{gap:8px}.pillars em{font-size:13px}.han{font-size:34px}}
+@media(max-width:480px){.num{grid-template-columns:auto minmax(0,1fr)}.grid3{grid-column:2}}
+</style></head><body><main>
+<div class="card"><strong>No gastes ni prometas de más</strong><ul class="contacts"><li><b class="roce">18 may</b><span>Marte en cuadratura a tu Júpiter<em>: ganas de exagerar</em></span></li><li class="bazi"><b>BaZi</b><span>El BaZi coincide.<em> Choca con tu entorno familiar.</em></span></li></ul></div>
+<section class="council" aria-labelledby="c"><h2 id="c">El consejo</h2>
+<p class="lead">El BaZi coincide en 1 de tus 4 fechas y difiere en 1. Son tradiciones distintas: que coincidan no hace más probable el hecho.</p>
+<div class="two"><div class="m"><h3>El tono de cada mes, según el BaZi</h3><ul class="months">
+<li><span class="when">4 ene</span><span class="what"><strong>Pares y competencia</strong><em>Deja por escrito quién hace y paga qué.</em></span><span class="why"><b class="apoyo">Apoyo</b> Armoniza con tu vida de pareja.</span></li>
+<li><span class="when">5 ene a 2 feb</span><span class="what"><strong>Pares y competencia</strong><em>Deja por escrito quién hace y paga qué.</em></span><span class="why"><b class="foco">Parejo</b> Sin choques ni armonías con tu carta.</span></li>
+<li><span class="when">3 feb a 4 mar</span><span class="what"><strong>Producir y mostrar</strong><em>Termina algo y muéstralo.</em></span><span class="why"><b class="apoyo">Apoyo</b> Armoniza con tu entorno familiar.</span></li>
+<li><span class="when">5 mar a 3 abr</span><span class="what"><strong>Producir y mostrar</strong><em>Termina algo y muéstralo.</em></span><span class="why"><b class="foco">Parejo</b> Sin choques ni armonías con tu carta.</span></li>
+<li><span class="when">4 abr a 4 may</span><span class="what"><strong>Dinero y recursos</strong><em>Ordena cobros, pagos y gastos.</em></span><span class="why"><b class="foco">Parejo</b> Sin choques ni armonías con tu carta.</span></li>
+<li><span class="when">5 may a 4 jun</span><span class="what"><strong>Dinero y recursos</strong><em>Ordena cobros, pagos y gastos.</em></span><span class="why"><b class="roce">Roce</b> Choca con tu entorno familiar.</span></li>
+<li><span class="when">5 jun a 4 jul</span><span class="what"><strong>Exigencias y jefaturas</strong><em>Cumple los plazos antes de pedir cambios.</em></span><span class="why"><b class="foco">Parejo</b> Sin choques ni armonías con tu carta.</span></li>
+</ul></div>
+<div class="p"><h3>Tus cuatro pilares</h3><ul class="pillars"><li><small>Hora</small><span class="han" lang="zh">癸<br>巳</span><em>Serpiente de agua yin</em></li><li><small>Día</small><span class="han" lang="zh">辛<br>丑</span><em>Buey de metal yin</em></li><li><small>Mes</small><span class="han" lang="zh">辛<br>巳</span><em>Serpiente de metal yin</em></li><li><small>Año</small><span class="han" lang="zh">乙<br>亥</span><em>Cerdo de madera yin</em></li></ul>
+<p class="note">Hora solar de tu nacimiento: 09:50.</p>
+<p class="note">La regla tradicional usa el sexo para calcular tus ciclos de 10 años. Es opcional: se usa solo en este cálculo y se guarda en tu navegador.</p><div class="ask"><button type="button" class="pill">Mujer</button><button type="button" class="pill">Hombre</button></div></div>
+<div class="n"><h3>Numerología</h3><div class="num"><b>3</b><p><strong>Razonamiento y memoria</strong><em>Piensas rápido. Baja a tierra lo que planeas.</em></p><div class="grid3" role="img" aria-label="Dígitos de la fecha de nacimiento en la cuadrícula de 3 por 3"><i></i><i></i><i>99</i><i></i><i>55</i><i></i><i>11</i><i></i><i></i></div></div>
+<p class="note">Determinación: terminas lo que empiezas.</p><p class="note">Es contexto personal. No cambia tus fechas.</p></div>
+<div class="l"><h3>¿Aciertan estas fechas?</h3><p class="q">¿Pasó algo fuera de lo común entre el 14 y el 18 de enero?</p><div class="ask"><button type="button" class="pill">Sí</button><button type="button" class="pill">En parte</button><button type="button" class="pill">No</button></div>
+<p class="note">Mezclamos fechas marcadas con días tranquilos, sin decirte cuál es cuál. Faltan 7 respuestas para mostrar un resultado.</p><button type="button" class="link">Descargar el registro</button></div>
+</div></section>
+<footer>BaZi con términos solares reales y hora solar de tu lugar de nacimiento. Numerología de la escuela Phillips. Lectura simbólica para planificar, no un pronóstico.</footer>
+</main></body></html>
