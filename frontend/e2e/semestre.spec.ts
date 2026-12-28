@@ -199,7 +199,7 @@ async function mockCouncilRoute(page: Page) {
 }
 
 test.describe("Pantalla /semestre/[id]", () => {
-  test("Pro: titular, fechas, solicitud 182 días con residencia, cambio de residencia y contactos", async ({
+  test("titular, fechas, solicitud 182 días con residencia, cambio de residencia y contactos", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -215,14 +215,6 @@ test.describe("Pantalla /semestre/[id]", () => {
       end_date: string;
       residence?: { latitude: number; longitude: number; tz_name: string };
     }> = [];
-
-    await page.route("**/api/pro/entitlements", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ entitlements: [{ sku: "owner", chart_id: null }] }),
-      });
-    });
 
     await page.route("**/api/transits", async (route) => {
       const body = route.request().postDataJSON() as (typeof transitBodies)[number];
@@ -299,85 +291,36 @@ test.describe("Pantalla /semestre/[id]", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("Sin Pro: pide 182 días, muestra solo 30 días, conteo de ocultas y enlace a /pro sin revelarlas", async ({
-    page,
-  }) => {
+  test("La carta muestra el mapa del año y descarga su PDF con la política de contenido activa", async ({ page }) => {
     const consoleErrors: string[] = [];
-    page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(msg.text());
-    });
+    page.on("console", (msg) => msg.type() === "error" && consoleErrors.push(msg.text()));
     page.on("pageerror", (err) => consoleErrors.push(err.message));
-
     await seedChart(page);
-
-    let capturedBody: { start_date: string; end_date: string } | null = null;
-
-    await page.route("**/api/pro/entitlements", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ entitlements: [] }),
-      });
-    });
-
     await page.route("**/api/transits", async (route) => {
-      const body = route.request().postDataJSON() as { start_date: string; end_date: string };
-      capturedBody = body;
+      const body = route.request().postDataJSON() as { start_date: string };
       await route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(buildRichTransitResponse(body.start_date)),
       });
     });
-
-    await page.goto(`/semestre/${CHART_ID}`);
-
-    const h1 = page.locator("h1");
-    await expect(h1).toContainText("Tu fecha clave del mes:");
-
-    // Solicitud también pide 182 días
-    expect(capturedBody).not.toBeNull();
-    expect(diffDays(capturedBody!.end_date, capturedBody!.start_date)).toBe(181);
-
-    // Solo se ve 1 fecha clave (la de los primeros 30 días)
-    await expect(page.locator("main button[aria-expanded]")).toHaveCount(1);
-
-    // Conteo de fechas ocultas y enlace a /pro
-    await expect(
-      page.getByText("Hay 2 fechas clave más en los próximos 6 meses."),
-    ).toBeVisible();
-    const proLink = page.getByRole("link", { name: "Ver Mapa del Año" });
-    await expect(proLink).toHaveAttribute("href", "/pro");
-
-    // Ninguna fecha oculta (day+95 ni day+145) aparece en el texto de la página
-    const hiddenDate1 = formatDayMonthEs(addDays(capturedBody!.start_date, 95));
-    const hiddenDate2 = formatDayMonthEs(addDays(capturedBody!.start_date, 145));
-    const bodyText = await page.locator("body").innerText();
-    expect(bodyText).not.toContain(hiddenDate1);
-    expect(bodyText).not.toContain(hiddenDate2);
-
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(1);
-    expect(consoleErrors).toEqual([]);
+    await page.route("**/api/solar-return", (route) => route.fulfill({ status: 503, body: "{}" }));
+    await page.goto(`/carta/${CHART_ID}`);
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Llevar el mapa del año" }).first().click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/\.pdf$/);
+    expect(consoleErrors.filter((e) => !e.includes("503"))).toEqual([]);
   });
 
-  test("Pro sin fechas clave: muestra 'Un semestre parejo'", async ({ page }) => {
+  test("Sin fechas clave: muestra 'Un semestre parejo'", async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
     await seedChart(page);
-
-    await page.route("**/api/pro/entitlements", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ entitlements: [{ sku: "owner", chart_id: null }] }),
-      });
-    });
 
     await page.route("**/api/transits", async (route) => {
       const body = route.request().postDataJSON() as { start_date: string };
@@ -412,14 +355,6 @@ test.describe("Pantalla /semestre/[id]", () => {
     await seedChart(page);
 
     let attempts = 0;
-
-    await page.route("**/api/pro/entitlements", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ entitlements: [{ sku: "owner", chart_id: null }] }),
-      });
-    });
 
     await page.route("**/api/transits", async (route) => {
       attempts++;

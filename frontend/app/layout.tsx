@@ -84,7 +84,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="bg-base text-ink font-sans antialiased min-h-screen">
         <div className="lab-grain" aria-hidden />
-        <Providers>
+        <Providers lang={locale}>
           <NavHeader />
           <main>{children}</main>
           <SiteFooter />

@@ -26,23 +26,3 @@ export function backendUrl(): string {
   if (process.env.VERCEL_ENV === "production") return BACKEND_PROD_URL;
   return "http://localhost:8000";
 }
-
-/** Success/cancel del checkout y requestOrigin: nunca `*.vercel.app`. */
-export function isAllowedOrigin(origin: string): boolean {
-  const o = (origin || "").replace(/\/$/, "");
-  if (!o) return false;
-  if (o === siteUrl() || o === CANONICAL_SITE_URL) return true;
-  if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL) {
-    if (o === `https://${process.env.VERCEL_URL.replace(/\/$/, "")}`) return true;
-  }
-  if (process.env.NODE_ENV !== "production" || process.env.VERCEL_ENV === "development") {
-    if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(o)) return true;
-  }
-  return false;
-}
-
-export function requestOriginFrom(req: Request): string {
-  const origin = (req.headers.get("origin") || "").replace(/\/$/, "");
-  if (isAllowedOrigin(origin)) return origin;
-  return siteUrl();
-}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { REF_COOKIE, refCookieOptions, sanitizeRef } from "@/lib/billing/referral";
-import { isApiOrInternalPath, stripLocalePrefix } from "@/lib/locale-path";
+import { isOpenPath, siteIsLocked } from "@/lib/auth/owner";
+import { isOwnerSession, SESSION_COOKIE } from "@/lib/auth/session";
+import { isApiOrInternalPath, stripLocalePrefix, withLocalePrefix } from "@/lib/locale-path";
 
 const WINDOW_MS = 60_000;
 const HOUR_MS = 60 * 60_000;
@@ -9,17 +10,13 @@ const PER_MINUTE: Record<string, number> = {
   "/api/chart": 20,
   "/api/transits": 5,
   "/api/places": 30,
-  "/api/billing/checkout": 10,
   "/api/solar-return": 10,
   "/api/mundane": 5,
   "/api/council": 10,
-  "/api/gifts/redeem": 10,
 };
 
 const PER_HOUR: Record<string, number> = {
-  "/api/auth/magic-link": 10,
   "/api/auth/owner": 10,
-  "/api/optin": 10,
 };
 
 type Bucket = Map<string, number[]>;
@@ -57,37 +54,38 @@ function matchLimit(pathname: string, table: Record<string, number>): number | u
 function buildCsp(nonce: string): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    // El PDF se arma en el navegador con WebAssembly, que se lee desde una dirección data:.
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     "img-src 'self' data: blob:",
-    "connect-src 'self' https://checkout.stripe.com https://api.stripe.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.posthog.com https://us.i.posthog.com https://eu.i.posthog.com",
-    "frame-src 'self' https://checkout.stripe.com https://js.stripe.com",
+    "connect-src 'self' data: https://*.ingest.sentry.io https://*.ingest.us.sentry.io",
+    "frame-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     "object-src 'none'",
-    "upgrade-insecure-requests",
+    // Solo con https real: en una prueba local (http) rompería los recursos en Safari.
+    ...(process.env.VERCEL_ENV ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 }
 
-function applyCookiesAndHeaders(request: NextRequest, response: NextResponse, locale: "es" | "en") {
-  const nonce = request.headers.get("x-nonce") || "";
-  if (nonce) {
-    const csp = buildCsp(nonce);
-    response.headers.set("Content-Security-Policy", csp);
-  }
+function applyCookiesAndHeaders(
+  response: NextResponse,
+  locale: "es" | "en",
+  csp: string,
+) {
+  // El navegador solo aplica la política si va en la respuesta. En la petición solo la lee Next.
+  response.headers.set("Content-Security-Policy", csp);
   response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   if (process.env.VERCEL_ENV === "production") {
     response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   }
   response.cookies.set("ae_lang", locale, { path: "/", maxAge: 60 * 24 * 60 * 60, sameSite: "lax" });
-  const ref = sanitizeRef(request.nextUrl.searchParams.get("ref"));
-  if (ref) response.cookies.set(REF_COOKIE, ref, refCookieOptions());
   return response;
 }
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const now = Date.now();
   const ip = clientIp(request);
   const rawPath = request.nextUrl.pathname;
@@ -118,23 +116,39 @@ export function middleware(request: NextRequest) {
     }
   }
 
+  if (
+    siteIsLocked() &&
+    !isOpenPath(pathname) &&
+    !(await isOwnerSession(request.cookies.get(SESSION_COOKIE)?.value))
+  ) {
+    if (isApiOrInternalPath(pathname)) {
+      return NextResponse.json({ detail: "unauthorized" }, { status: 401 });
+    }
+    const url = request.nextUrl.clone();
+    url.pathname = withLocalePrefix("/acceso", locale);
+    url.search = "";
+    if (rawPath !== "/" && rawPath !== "/en") url.searchParams.set("next", rawPath);
+    return NextResponse.redirect(url);
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("x-locale", locale);
   requestHeaders.set("x-pathname", pathname);
-  requestHeaders.set("Content-Security-Policy", buildCsp(nonce));
+  const csp = buildCsp(nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
 
   const shouldRewrite = locale === "en" && rawPath !== pathname && !isApiOrInternalPath(pathname);
   if (shouldRewrite) {
     const url = request.nextUrl.clone();
     url.pathname = pathname;
     const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
-    return applyCookiesAndHeaders(request, response, locale);
+    return applyCookiesAndHeaders(response, locale, csp);
   }
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  return applyCookiesAndHeaders(request, response, locale);
+  return applyCookiesAndHeaders(response, locale, csp);
 }
 
 export const config = {

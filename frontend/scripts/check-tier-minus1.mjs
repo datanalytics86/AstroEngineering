@@ -68,8 +68,6 @@ for (const lang of ["es", "en"]) {
   const blobs = [
     content.coverTitle,
     content.coverLead,
-    content.ctaHeadline,
-    content.ctaBody,
     ...content.sections.flatMap((s) => [s.title, s.headline, s.badgeLabel, ...s.paragraphs, ...s.tips]),
   ];
   for (const text of blobs) {

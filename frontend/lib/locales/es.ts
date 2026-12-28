@@ -21,12 +21,11 @@ export const es = {
   "footer.tagline": "Tus datos no se guardan en el servidor. La precisión está detrás; la lectura, adelante.",
   "footer.privacy": "Privacidad",
   "footer.terms": "Términos",
-  "footer.refunds": "Reembolsos",
   "footer.contact": "Contacto",
   "footer.source": "Código fuente",
 
   // ── Portada / Landing ──
-  "landing.trust_line": "Gratis · 30 segundos",
+  "landing.trust_line": "Uso personal · cálculo con Swiss Ephemeris",
   "landing.hero.title_line1": "Cómo te va el amor, el dinero",
   "landing.hero.title_line2": "y el trabajo — en claro",
   "landing.hero.subtitle":
@@ -45,7 +44,7 @@ export const es = {
   "landing.areas.line.salud": "De dónde sacas energía. Dónde se te acaba.",
   "landing.areas.line.familia": "Lo que traes de casa. Lo que eliges soltar.",
   "landing.areas.line.crecimiento": "El punto que, si lo miras, te cambia el año.",
-  "landing.areas.caption": "Los 6 temas son gratis.",
+  "landing.areas.caption": "Las seis áreas de tu carta.",
   "landing.what_is.short":
     "Tus datos no se quedan en el servidor. La precisión está detrás; la lectura, adelante.",
   "landing.what_is.link": "¿Qué es una carta natal?",
@@ -55,12 +54,10 @@ export const es = {
   "landing.features.pro.title": "Lees",
   "landing.features.pro.desc":
     "Seis áreas. En tu idioma. Sin planetas si no los quieres.",
-  "landing.features.transits.title": "Si quieres más",
-  "landing.features.transits.desc":
-    "Este año, mes a mes. Un solo pago.",
+  "landing.features.transits.title": "Contrastas",
+  "landing.features.transits.desc": "Tus fechas de los próximos 6 meses, y un registro para ver si acertaron.",
   "landing.bottom_cta.title": "En 30 segundos lo ves",
-  "landing.bottom_cta.subtitle":
-    "Fecha, hora y ciudad. Tus 6 áreas, gratis.",
+  "landing.bottom_cta.subtitle": "Fecha, hora y ciudad.",
 
   // ── BirthDataForm ──
   "form.city.placeholder": "Escribe una ciudad…",
@@ -81,19 +78,18 @@ export const es = {
   "nueva.title": "Tus 6 áreas",
   "nueva.subtitle": "Fecha, hora y ciudad. El resto lo hacemos nosotros.\nLenguaje claro. Hecha para entenderte.",
   "nueva.trust": "Fecha, hora y ciudad. Nada más.",
-  "nueva.from_pdf": "Vienes del preview. Calcula o abre tu carta para ver cómo se siente este año.",
-  "nueva.from_sample": "Eso era un ejemplo. Ahora calcula la tuya: seis áreas gratis. Pro cuando quieras el año.",
   "nueva.saved.title": "Cartas guardadas",
   "nueva.saved.view": "Ver carta",
-  "nueva.saved.transits": "✦ Tránsitos",
+  "nueva.saved.semester": "6 meses",
+  "nueva.saved.delete": "Eliminar la carta de {name}",
   "nueva.saved.confirm_delete": "Confirmar",
   "nueva.saved.cancel": "Cancelar",
   "nueva.features.ephemeris": "6 lecturas",
-  "nueva.features.ephemeris.sub": "gratis, en claro",
+  "nueva.features.ephemeris.sub": "desde tu carta",
   "nueva.features.planets": "Hecha para ti",
   "nueva.features.planets.sub": "no un horóscopo",
-  "nueva.features.transits": "Este año",
-  "nueva.features.transits.sub": "Pro · pago único",
+  "nueva.features.transits": "6 meses",
+  "nueva.features.transits.sub": "con registro de aciertos",
   "nueva.share.calculating": "Abriendo la carta compartida…",
   "nueva.share.invalid": "Ese enlace no se pudo leer. Calcula la carta de nuevo.",
 
@@ -120,29 +116,17 @@ export const es = {
   "chart.share.copy": "Copiar enlace",
   "chart.share.copied": "Enlace copiado",
 
-  // ── Resumen por Temas (freemium) ──
-  "chart.topics.badge": "Gratis",
+  // ── Resumen por temas ──
+  "chart.topics.badge": "Tu carta",
   "chart.topics.title": "Tus 6 áreas",
   "chart.topics.subtitle":
     "Toca una. Está anclada a tu cielo — no a tu signo.",
-  "chart.topics.free_badge": "Incluido",
   "chart.topics.tips": "Para practicar",
-  "chart.pdf.download": "Llevar PDF",
-  "chart.pdf.downloading": "Preparando tu PDF…",
-  "chart.pdf.error": "No se pudo crear el PDF. Inténtalo de nuevo.",
-  "chart.pdf.aria": "Descargar las 6 áreas en PDF",
 
-  // ── AstroIngeniería Pro (soft paywall) ──
-  "chart.pro.badge": "Pro",
+  // ── Mapa del año ──
+  "chart.pro.badge": "Mapa del año",
   "chart.pro.title_unlocked": "Cómo se siente este año",
-  "chart.pro.teaser.title": "Tu mapa del año",
-  "chart.pro.teaser.body":
-    "El gratis te dice quién eres. Pro es el año completo: el tono, los 12 meses y cómo se sienten las 6 áreas en cada uno.",
-  "chart.pro.unlocked_subtitle_paid":
-    "Mapa del Año activo. Empieza por el mes en curso; el resto está en tu cuenta.",
-  "chart.pro.locked_badge": "Pro",
-  "chart.pro.unlocked_badge": "Pro activo",
-  "chart.pro.feature.intensity": "12 meses ejecutivos, concretos",
+  "chart.pro.unlocked_subtitle_paid": "Los próximos 12 meses, uno por uno.",
   "chart.pro.year.pdf": "Llevar el mapa del año",
   "chart.pro.year.downloading": "Preparando tu mapa…",
   "chart.pro.solar.title": "El tono de este año",
@@ -150,66 +134,28 @@ export const es = {
   "chart.pro.months.title": "Los 12 meses",
   "chart.pro.month.open": "Ver las 6 áreas",
   "chart.pro.month.close": "Cerrar mes",
-  "chart.pro.soft_chip": "Si esto te sonó cierto — el año completo es un pago único.",
-  "chart.pro.soft_chip_cta": "Ver cómo se siente este año →",
-  "pay.intent.email_placeholder": "tu@email.com",
-  "pay.checkout.redirecting": "Abriendo el pago seguro…",
-  "pay.checkout.error": "No se pudo abrir el pago. Inténtalo de nuevo en unos segundos.",
-  "pay.checkout.success": "Pago confirmado. Pro ya está activo en esta carta.",
-  "pay.checkout.cancel": "Pago cancelado. Puedes desbloquear cuando quieras.",
   "privacy.kicker": "Datos",
   "privacy.title": "Privacidad",
   "privacy.p1":
     "Responsable: {{LEGAL_NAME}}. Contacto de privacidad: {{SUPPORT_EMAIL}}.",
-  "privacy.p2":
-    "Finalidad: calcular tu carta natal y entregarte lecturas (web y, si compras, PDF). Base: ejecución de un contrato o tu solicitud previa (carta gratis) y, si hay email de waitlist o compra, el contrato de compraventa. Orientación y entretenimiento; no consejo médico, psicológico, financiero ni legal.",
-  "privacy.p3":
-    "Datos tratados: fecha, hora y lugar de nacimiento, zona IANA, nombre o apodo que indiques, idioma, el sexo si lo indicas (solo para los ciclos de suerte), y si compras: email y datos de pago en manos del proveedor de cobro. No vemos tu tarjeta.",
-  "privacy.p4":
-    "Encargados previstos (cuando el modo de cobro esté activo): Vercel (hosting frontend), Render (cálculo), Neon (base de datos), Resend (email), el proveedor de cobro (Lemon Squeezy u otro confirmado), PostHog (analítica sin cookies) y Sentry (errores). GeoNames (CC BY 4.0) se usa para autocompletar ciudades.",
-  "privacy.p5":
-    "Transferencias internacionales: los encargados pueden estar fuera de Chile. La base legal de esas transferencias se indicará en la versión definitiva.",
-  "privacy.p6":
-    "Retención: el nacimiento cifrado se borra a pedido; tokens mágicos 7 días; órdenes pendientes 48 h. Quien no compra ni da opt-in no deja ficha en servidor. En el navegador, la carta vive en localStorage hasta que la borres.",
-  "privacy.p7":
-    "Derechos (Ley 21.719 y demás aplicables): acceso, rectificación, supresión, oposición y portabilidad. Escríbenos a {{SUPPORT_EMAIL}} con el asunto «datos personales». Responderemos por el mismo canal.",
-  "privacy.p8":
-    "El enlace de compartir (ruta /nueva?share=) codifica en el propio URL nombre, fecha, hora y coordenadas. Quien tenga el enlace puede ver esos datos. No lo publiques.",
-  "privacy.p9":
-    "El cálculo corre en Render. El frontend en Vercel no guarda la carta en una cuenta hasta que exista autenticación (Oleada 2).",
-  "privacy.p10":
-    "Swiss Ephemeris se usa bajo AGPL-3.0. El código fuente está enlazado en el pie («Código fuente»). Atribución GeoNames y fuentes OFL: ver NOTICE en el repositorio.",
-  "privacy.p11":
-    "No usamos el cobro en producción hasta confirmación escrita del proveedor (D1). Mientras tanto no se tratan datos de pago.",
-  "privacy.p12":
-    "Este texto es un borrador, pendiente de revisión legal.",
+  "privacy.p2": "Este sitio es de uso personal. Calcula tu carta natal y tus fechas. No vende nada ni crea cuentas.",
+  "privacy.p3": "Datos que usa: nombre o apodo, fecha, hora y lugar de nacimiento, zona horaria, idioma, el lugar donde vives y, si lo indicas, el sexo (solo para los ciclos de suerte).",
+  "privacy.p4": "El servidor hace el cálculo y no guarda esos datos. La carta, tu residencia y tus respuestas quedan en este navegador hasta que las borres.",
+  "privacy.p5": "Servicios que intervienen cuando el sitio está publicado: Vercel (páginas), Render (cálculo) y, si se activa, Sentry (errores). Pueden estar fuera de Chile. La búsqueda de ciudades usa GeoNames (CC BY 4.0).",
+  "privacy.p6": "El enlace para copiar una carta lleva en su dirección el nombre, la fecha, la hora y las coordenadas. Quien lo tenga puede ver esos datos.",
+  "privacy.p7": "Para preguntas sobre tus datos, escribe a {{SUPPORT_EMAIL}}.",
+  "privacy.p8": "Swiss Ephemeris se usa bajo AGPL-3.0. El código está enlazado al pie («Código fuente»). Las demás licencias están en el archivo NOTICE.",
   "legal.placeholder_note": "Borrador. Identidad legal: {{LEGAL_NAME}} · {{SUPPORT_EMAIL}}.",
   "legal.disclaimer":
     "Esto es orientación y entretenimiento. No reemplaza consejo médico, psicológico, financiero ni legal.",
   "terms.kicker": "Uso",
   "terms.title": "Términos de uso",
-  "terms.p1":
-    "El servicio lo ofrece {{LEGAL_NAME}}. Al calcular una carta aceptas estos términos en borrador.",
+  "terms.p1": "Este sitio es de uso personal. Responsable: {{LEGAL_NAME}}.",
   "terms.p2":
     "AstroEngine genera lecturas a partir de efemérides y un motor de texto. No es una consulta humana, no predice hechos y no es consejo profesional.",
-  "terms.p3":
-    "La carta gratis se calcula en el momento y queda en tu navegador. El producto de pago (cuando D1 lo permita) es un informe digital de 12 meses (web + PDF).",
-  "terms.p4":
-    "Puedes solicitar acceso, rectificación o borrado de datos en {{SUPPORT_EMAIL}}. El código se publica bajo GNU Affero GPL v3.",
-  "terms.p5":
-    "El sitio puede estar en modo lista de espera. No hay obligación de mantener un precio hasta que el catálogo esté vivo en servidor.",
-  "terms.p6":
-    "Borrador, pendiente de revisión legal. Ley aplicable: Chile.",
-  "refunds.kicker": "Garantía",
-  "refunds.title": "Reembolsos",
-  "refunds.p1":
-    "Cuando el cobro esté activo, la garantía prevista es de 14 días desde el pago. Cómo pedirla: un email a {{SUPPORT_EMAIL}} con el identificador de la orden o el correo usado en el checkout.",
-  "refunds.p2":
-    "Plazo de respuesta previsto: 5 días hábiles. El reembolso lo ejecuta el proveedor de cobro a la misma vía de pago.",
-  "refunds.p3":
-    "Hoy el checkout está apagado (D1 pendiente). Esta página describe la política futura; no hay cobros que reembolsar.",
-  "refunds.p4":
-    "Responsable: {{LEGAL_NAME}}.",
+  "terms.p3": "No hay productos ni pagos. Nada de lo que muestra es una oferta.",
+  "terms.p4": "El código se publica bajo la licencia GNU Affero GPL v3.",
+  "terms.p5": "Las lecturas son simbólicas. El registro de aciertos existe para comprobar si sirven.",
   "contact.kicker": "Soporte",
   "contact.title": "Contacto",
   "contact.p1": "Email de soporte: {{SUPPORT_EMAIL}}.",
@@ -339,69 +285,13 @@ export const es = {
 
   // ── Calendario astrológico diario ──
 
-  "nav.pro": "Pro",
-  "nav.maps": "Mis mapas",
-  "pro.climate.apretado": "intenso",
-  "pro.climate.abierto": "ventana",
-  "pro.climate.suave": "respiro",
-  "pro.climate.parejo": "parejo",
-  "pro.offer.glance": "Tu año de un vistazo, con tu cielo real. El detalle de cada mes va en el Mapa del Año.",
-  "pro.offer.chips": "Clima de los próximos 12 meses",
-  "pro.offer.this_month": "Tu mes actual (muestra)",
-  "pro.offer.dates": "Tienes {n} fechas clave en esta ventana. Las fechas exactas se abren con el mapa.",
-  "pro.offer.price_once": "{price} · pago único, sin suscripción",
-  "pro.offer.price_loading": "Precio según tu país",
-  "pro.offer.guarantee": "Garantía de 14 días. Si no te sirve, escribes y se reembolsa.",
-  "pro.offer.cta": "Quiero el mapa · {price}",
-  "pro.offer.restore": "Si cambias de teléfono, restauras con un enlace al email.",
-  "pro.price.fallback": "precio local",
-  "pro.waitlist.cta": "Avísame cuando abra",
-  "pro.waitlist.email": "Email para el aviso",
-  "pro.waitlist.consent": "Te escribimos solo para avisarte del lanzamiento. Confirmas el email en el siguiente paso.",
-  "pro.waitlist.sending": "Enviando…",
-  "pro.waitlist.ok": "Revisa tu email y confirma. Si no llega, mira spam.",
-  "pro.waitlist.error": "No se pudo guardar el aviso. Inténtalo de nuevo.",
-  "pro.page.kicker": "Mapa del Año",
-  "pro.page.title": "Tu año, en claro. Calculado con tu cielo real.",
-  "pro.page.lead": "Doce meses móviles, fechas concretas y las 6 áreas. Orientación y entretenimiento; no reemplaza consejo médico, psicológico, financiero ni legal.",
-  "pro.page.sample": "Muestra rotulada (Alex Rivera). El tuyo usa tu cielo.",
-  "pro.page.faq.q1": "¿Qué recibo?",
-  "pro.page.faq.a1": "El mapa de 12 meses en la web, PDF de 8 placas, calendario .ics y un enlace para restaurar en otro dispositivo.",
-  "pro.page.faq.q2": "¿Y si cambio de teléfono?",
-  "pro.page.faq.a2": "Te mandamos un enlace mágico al email. Un solo uso, 20 minutos.",
-  "pro.page.faq.q3": "¿Hay reembolso?",
-  "pro.page.faq.a3": "Sí. 14 días. Escribes a soporte y se revoca el acceso.",
-  "pro.page.faq.q4": "¿Necesito saber astrología?",
-  "pro.page.faq.a4": "No. Hablamos de amor, dinero, trabajo, salud, familia y crecimiento.",
-  "pro.page.faq.q5": "¿Esto es una predicción?",
-  "pro.page.faq.a5": "No. Es una lectura de clima. Tú decides qué haces con ella.",
-  "pro.page.anchor": "Una lectura humana en Chile suele costar alrededor de CLP 50.000. Esto es un reporte generado con tu carta, no una sesión.",
-  "pro.page.table.free": "Gratis",
-  "pro.page.table.paid": "Mapa del Año",
-  "pro.gracias.title": "Estamos abriendo tu mapa",
-  "pro.gracias.wait": "Si el pago ya pasó, esto tarda unos segundos. Si no, revisa el email.",
-  "pro.gracias.timeout": "Aún no vemos el pago. Si cobraron, escribe a soporte con el comprobante.",
-  "pro.gracias.ready": "Listo. Entra a Mis mapas.",
-  "maps.title": "Mis mapas",
-  "maps.empty": "No hay mapas en esta sesión. Pide un enlace mágico a tu email.",
-  "maps.magic": "Enviarme enlace",
-  "maps.logout": "Cerrar sesión",
-  "transits.gated": "El mes actual es gratis. El resto de la ventana va con el Mapa del Año.",
+  "nav.maps": "Mis cartas",
+  "maps.title": "Mis cartas",
+  "maps.empty": "Todavía no hay cartas guardadas en este navegador.",
+  "maps.note": "Se guardan solo en este navegador. Si borras sus datos, se pierden.",
   "topic.disclaimer.health": "Salud: observa ritmos y descanso. No es consejo médico.",
   "topic.disclaimer.money": "Dinero: observa hábitos y foco. No es consejo financiero.",
   "footer.guides": "Guías",
-  "footer.gift": "Regalar un mapa",
-  "gift.title": "Regala un Mapa del Año",
-  "gift.lead": "Ellos ingresan su fecha de nacimiento. Tú eliges cuándo les llega el correo. Mismo precio que el mapa.",
-  "gift.buyer_email": "Tu email (recibo)",
-  "gift.recipient": "Email de quien lo recibe",
-  "gift.deliver": "Entregar el día (opcional; si lo dejas vacío, llega ahora)",
-  "gift.cta": "Regalar · {price}",
-  "gift.error": "No se pudo abrir el pago del regalo. Inténtalo de nuevo.",
-  "gift.redeem.title": "Canjear un regalo",
-  "gift.redeem.lead": "Pega el código, tu email y los datos de nacimiento. Se abre el mapa en este dispositivo.",
-  "gift.redeem.code": "Código",
-  "gift.redeem.error": "Ese código no sirve o ya se usó.",
   "share.areas.title": "Mis 6 áreas",
   "share.areas.body": "Fecha, hora y ciudad. Sales con 6 lecturas hechas para ti. No un horóscopo de signo.",
   "share.areas.copy": "Compartir mis 6 áreas",
@@ -410,9 +300,6 @@ export const es = {
   "share.words.copy": "Compartir 3 palabras",
   "share.cta": "Ver mis 6 áreas →",
   "share.copied": "Enlace copiado",
-  "pro.gracias.gift": "Regalar uno",
-  "pro.gracias.share": "Comparte una tarjeta (sin tus datos de nacimiento).",
-  "pro.offer.gift": "Regalar este mapa a otra persona",
   // ── Ronda 2: Tus próximos 6 meses ───────────────────────────────────────────
   "semester.title.two": "Tus días más intensos: {a} y {b}",
   "semester.title.one": "Tu día más intenso: {a}",
@@ -449,13 +336,6 @@ export const es = {
   "semester.area.ciclo": "Ciclo largo",
   "semester.footer": "La carga suma los contactos de Marte a Plutón con tu carta. No incluye la Luna, el Sol, Mercurio ni Venus. Lectura simbólica para planificar, no un pronóstico.",
   "semester.no_time_note": "Sin tu hora de nacimiento no usamos Ascendente ni Medio Cielo.",
-  "semester.preview.title.two": "Tus fechas clave del mes: {a} y {b}",
-  "semester.preview.title.one": "Tu fecha clave del mes: {a}",
-  "semester.preview.title.none": "Un mes sin fechas críticas",
-  "semester.preview.hidden.one": "Hay 1 fecha clave más en los próximos 6 meses.",
-  "semester.preview.hidden.many": "Hay {n} fechas clave más en los próximos 6 meses.",
-  "semester.paywall.text": "Los otros cinco meses van con el Mapa del Año.",
-  "semester.paywall.cta": "Ver Mapa del Año",
   "semester.state.loading": "Calculando tus próximos meses…",
   "semester.state.waking": "Despertando el servidor… esto tarda unos segundos.",
   "semester.state.rate_limit": "Demasiadas consultas seguidas. Espera un minuto y vuelve a intentar.",

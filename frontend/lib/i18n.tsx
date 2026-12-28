@@ -37,8 +37,15 @@ function langFromDocument(): Lang | null {
   return null;
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => langFromDocument() ?? "es");
+/** `initialLang` viene del servidor: ambos lados deben pintar el mismo idioma la primera vez. */
+export function LanguageProvider({
+  children,
+  initialLang = "es",
+}: {
+  children: ReactNode;
+  initialLang?: Lang;
+}) {
+  const [lang, setLangState] = useState<Lang>(initialLang);
 
   useEffect(() => {
     const fromHtml = langFromDocument();

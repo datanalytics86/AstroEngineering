@@ -18,8 +18,6 @@ import {
 } from "@/lib/storage";
 import {
   buildSemester,
-  PREVIEW_DAYS,
-  previewSemester,
   resolveResidence,
   semesterRequest,
   todayIn,
@@ -77,9 +75,6 @@ export default function SemestrePage() {
   const [savedResidence, setSavedResidence] = useState<SavedResidence | null>(null);
   const [chartChecked, setChartChecked] = useState(false);
 
-  const [isPro, setIsPro] = useState(false);
-  const [entitlementsReady, setEntitlementsReady] = useState(false);
-
   const [transitData, setTransitData] = useState<TransitResponse | null>(null);
   const [activeWindow, setActiveWindow] = useState<DateWindow | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
@@ -127,34 +122,12 @@ export default function SemestrePage() {
     setChartChecked(true);
   }, [id, router]);
 
-  // 2. Consultar derechos Pro desde el servidor
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/pro/entitlements")
-      .then((res) => (res.ok ? res.json() : { entitlements: [] }))
-      .then((data: { entitlements?: unknown[] }) => {
-        if (!cancelled) {
-          setIsPro((data.entitlements ?? []).length > 0);
-          setEntitlementsReady(true);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setIsPro(false);
-          setEntitlementsReady(true);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const resolved = useMemo(() => {
     if (!birthData) return { residence: null, assumed: true };
     return resolveResidence(birthData, savedResidence);
   }, [birthData, savedResidence]);
 
-  // 3. Obtener cálculo de 182 días (con caché por ventana + zona horaria)
+  // 2. Obtener cálculo de 182 días (con caché por ventana + zona horaria)
   const fetchSemesterData = useCallback(
     async (
       c: ChartResponse,
@@ -223,7 +196,7 @@ export default function SemestrePage() {
     [id],
   );
 
-  // 4. Obtener consejo (BaZi + numerología) solo con Pro y después de tener transitData
+  // 3. Obtener consejo (BaZi + numerología) después de tener transitData
   const fetchCouncilData = useCallback(
     async (
       b: BirthData,
@@ -285,12 +258,10 @@ export default function SemestrePage() {
     void fetchSemesterData(chart, birthData, resolved.residence, false);
   }, [chartChecked, chart, birthData, resolved.residence, fetchSemesterData]);
 
-  // Solicitar el consejo después de tener tránsitos listos (solo con Pro)
+  // Solicitar el consejo después de tener tránsitos listos
   useEffect(() => {
     if (
       !id ||
-      !entitlementsReady ||
-      !isPro ||
       loadState !== "ready" ||
       !transitData ||
       !birthData ||
@@ -303,8 +274,6 @@ export default function SemestrePage() {
     void fetchCouncilData(birthData, resolved.residence, sex, activeWindow, force);
   }, [
     id,
-    entitlementsReady,
-    isPro,
     loadState,
     transitData,
     birthData,
@@ -343,29 +312,14 @@ export default function SemestrePage() {
   const computed = useMemo(() => {
     if (!transitData) return null;
     const cleanData = filterUnknownTimeAngles(transitData, birthTimeKnown);
-    // Máximo de los 6 meses, también sin Pro: un mes tranquilo debe verse bajo.
-    const maxLoad = Math.max(0, ...(cleanData.daily_load ?? []).map((d) => d.load));
-    if (isPro) {
-      const semester = buildSemester(cleanData, 14);
-      const all = buildSemester(cleanData, Infinity);
-      return {
-        semester,
-        allRows: all.rows,
-        hiddenDates: 0,
-        maxLoad,
-        dailyLoad: cleanData.daily_load ?? [],
-      };
-    }
-    const preview = previewSemester(cleanData, PREVIEW_DAYS, 14);
-    const previewAll = previewSemester(cleanData, PREVIEW_DAYS, Infinity);
+    const dailyLoad = cleanData.daily_load ?? [];
     return {
-      semester: preview,
-      allRows: previewAll.rows,
-      hiddenDates: preview.hiddenDates,
-      maxLoad,
-      dailyLoad: (cleanData.daily_load ?? []).slice(0, PREVIEW_DAYS),
+      semester: buildSemester(cleanData, 14),
+      allRows: buildSemester(cleanData, Infinity).rows,
+      maxLoad: Math.max(0, ...dailyLoad.map((d) => d.load)),
+      dailyLoad,
     };
-  }, [transitData, isPro, birthTimeKnown]);
+  }, [transitData, birthTimeKnown]);
 
   const today = useMemo(
     () => todayIn(resolved.residence?.tz_name ?? birthData?.tz_name ?? "UTC"),
@@ -373,21 +327,13 @@ export default function SemestrePage() {
   );
 
   const notes = useMemo(() => {
-    if (!isPro || !computed || !councilData) return [];
+    if (!computed || !councilData) return [];
     return councilNotes(computed.semester, councilData);
-  }, [isPro, computed, councilData]);
+  }, [computed, councilData]);
 
-  // 5. Sincronizar registro de aciertos con Pro cuando el consejo terminó (éxito o error)
+  // 4. Sincronizar registro de aciertos cuando el consejo terminó (éxito o error)
   useEffect(() => {
-    if (
-      !id ||
-      !isPro ||
-      !entitlementsReady ||
-      loadState !== "ready" ||
-      !computed
-    ) {
-      return;
-    }
+    if (!id || loadState !== "ready" || !computed) return;
     if (councilState !== "ready" && councilState !== "error") {
       return;
     }
@@ -403,7 +349,7 @@ export default function SemestrePage() {
     if (next !== current) setLogSaveError(!saveLog(id, next));
     hitLogRef.current = next;
     setHitLog(next);
-  }, [id, isPro, entitlementsReady, loadState, computed, councilState, notes, today]);
+  }, [id, loadState, computed, councilState, notes, today]);
 
   const handleAnswerLog = useCallback(
     (entryId: string, answer: LogAnswer) => {
@@ -436,7 +382,7 @@ export default function SemestrePage() {
   }
 
   // Estado de carga o despertando servidor (esqueleto con .lab-skeleton, sin spinner)
-  if (!chartChecked || !entitlementsReady || loadState !== "ready" || !computed) {
+  if (!chartChecked || loadState !== "ready" || !computed) {
     return (
       <div className={styles.page} aria-busy="true">
         <div className={`lab-skeleton ${styles.skeletonTitle}`} />
@@ -461,11 +407,9 @@ export default function SemestrePage() {
   return (
     <SemesterView
       chartId={id}
-      isPro={isPro}
       birthTimeKnown={birthTimeKnown}
       semester={computed.semester}
       allRows={computed.allRows}
-      hiddenDates={computed.hiddenDates}
       dailyLoad={computed.dailyLoad}
       maxLoad={computed.maxLoad}
       residence={resolved.residence}

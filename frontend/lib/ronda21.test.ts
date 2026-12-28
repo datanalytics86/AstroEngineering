@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BirthData, ChartResponse, TransitResponse } from "@/lib/types";
 import { verifyOwnerKey } from "@/lib/auth/owner";
-import { addDays, buildSemester, previewSemester } from "@/lib/semester";
 import { loadChart, loadResidence, saveChart, saveResidence, saveSemester } from "@/lib/storage";
 
 afterEach(() => {
@@ -42,28 +41,12 @@ describe("memoria del navegador llena", () => {
   });
 });
 
-describe("vista sin Pro", () => {
-  it("no acorta el tema de fondo", () => {
-    const d = (i: number) => addDays("2027-01-04", i);
-    const data = {
-      daily_load: Array.from({ length: 182 }, (_, i) => ({ date: d(i), load: 20, percentile: 20 })),
-      current_transits: [{
-        transit_planet: "Neptuno", aspect_name: "Cuadratura", natal_planet: "Sol", nature: "tenso", score: 9,
-        enters_orb: d(5), leaves_orb: d(150), exact_passes: [{ utc: `${d(80)}T12:00:00Z`, local_date: d(80), retrograde: false }],
-      }],
-    } as unknown as TransitResponse;
-    const preview = previewSemester(data).background;
-    expect(preview?.end).toBe(buildSemester(data).background?.end);
-    expect(preview?.exact).toEqual([]);
-  });
-});
-
 describe("clave del dueño", () => {
-  it("tolera espacios y saltos de línea al copiarla", () => {
+  it("tolera espacios y saltos de línea al copiarla", async () => {
     vi.stubEnv("SESSION_SECRET", "b".repeat(40));
     vi.stubEnv("OWNER_ACCESS_KEY", `${"a".repeat(40)}\n`);
-    expect(verifyOwnerKey("a".repeat(40))).toBe(true);
-    expect(verifyOwnerKey(` ${"a".repeat(40)} `)).toBe(true);
-    expect(verifyOwnerKey("a".repeat(39))).toBe(false);
+    expect(await verifyOwnerKey("a".repeat(40))).toBe(true);
+    expect(await verifyOwnerKey(` ${"a".repeat(40)} `)).toBe(true);
+    expect(await verifyOwnerKey("a".repeat(39))).toBe(false);
   });
 });

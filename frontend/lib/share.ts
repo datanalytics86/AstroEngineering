@@ -68,18 +68,15 @@ export function shareOrigin(): string {
   return typeof window !== "undefined" ? window.location.origin : siteUrl();
 }
 
-export function areasShareUrl(ref?: string | null): string {
-  const u = new URL("/s/areas", shareOrigin());
-  if (ref) u.searchParams.set("ref", ref);
-  return u.toString();
+export function areasShareUrl(): string {
+  return new URL("/s/areas", shareOrigin()).toString();
 }
 
-export function wordsShareUrl(words: [string, string, string], ref?: string | null): string {
+export function wordsShareUrl(words: [string, string, string]): string {
   const u = new URL("/s/words", shareOrigin());
   u.searchParams.set("w1", words[0]);
   u.searchParams.set("w2", words[1]);
   u.searchParams.set("w3", words[2]);
-  if (ref) u.searchParams.set("ref", ref);
   return u.toString();
 }
 

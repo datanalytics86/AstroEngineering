@@ -33,7 +33,6 @@ import {
   formatDayNumber,
   formatMonthName,
   formatPlanetPair,
-  formatPreviewDatePair,
   formatShortDayMonth,
   formatShortMonth,
   formatWindowRange,
@@ -44,11 +43,9 @@ type ToneFilter = "all" | "roce" | "apoyo";
 
 export interface SemesterViewProps {
   chartId: string;
-  isPro: boolean;
   birthTimeKnown: boolean;
   semester: Semester;
   allRows: SemesterRow[];
-  hiddenDates: number;
   dailyLoad: DailyLoad[];
   maxLoad: number;
   residence: SavedResidence | null;
@@ -91,11 +88,9 @@ function selectVisibleContacts(kd: KeyDate): { items: Contact[]; extra: number }
 
 export function SemesterView({
   chartId,
-  isPro,
   birthTimeKnown,
   semester,
   allRows,
-  hiddenDates,
   dailyLoad,
   maxLoad,
   residence,
@@ -145,31 +140,20 @@ export function SemesterView({
     [semester.dates, activeDate],
   );
 
-  // Titular según Pro / sin Pro y cantidad de topDates
+  // Titular según la cantidad de topDates
   const headline = useMemo(() => {
     const top = semester.topDates;
-    if (isPro) {
-      if (top.length >= 2) {
-        return t("semester.title.two", {
-          a: formatDayMonth(top[0], locale),
-          b: formatDayMonth(top[1], locale),
-        });
-      }
-      if (top.length === 1) {
-        return t("semester.title.one", { a: formatDayMonth(top[0], locale) });
-      }
-      return t("semester.title.none");
-    }
-
     if (top.length >= 2) {
-      const { a, b } = formatPreviewDatePair(top[0], top[1], locale);
-      return t("semester.preview.title.two", { a, b });
+      return t("semester.title.two", {
+        a: formatDayMonth(top[0], locale),
+        b: formatDayMonth(top[1], locale),
+      });
     }
     if (top.length === 1) {
-      return t("semester.preview.title.one", { a: formatDayMonth(top[0], locale) });
+      return t("semester.title.one", { a: formatDayMonth(top[0], locale) });
     }
-    return t("semester.preview.title.none");
-  }, [isPro, semester.topDates, locale, t]);
+    return t("semester.title.none");
+  }, [semester.topDates, locale, t]);
 
   const visibleStart = dailyLoad[0]?.date ?? null;
   const visibleEnd = dailyLoad[dailyLoad.length - 1]?.date ?? null;
@@ -182,7 +166,7 @@ export function SemesterView({
         date: formatDayMonth(semester.calmUntil, locale),
       });
     }
-    if (semester.dates.length === 0 && isPro) {
+    if (semester.dates.length === 0) {
       return t("semester.sub.none");
     }
     if (visibleStart && visibleEnd) {
@@ -192,7 +176,7 @@ export function SemesterView({
       });
     }
     return "";
-  }, [semester.calmUntil, semester.dates.length, isPro, visibleStart, visibleEnd, locale, t]);
+  }, [semester.calmUntil, semester.dates.length, visibleStart, visibleEnd, locale, t]);
 
   // Eje de meses (182 días) o hitos semanales (30 días)
   const axisTicks = useMemo(() => {
@@ -283,12 +267,6 @@ export function SemesterView({
   const bg = semester.background;
   const bgCopy = bg ? backgroundCopy(bg.transit, bg.tone, locale) : null;
 
-  const paywallText = useMemo(() => {
-    if (hiddenDates === 1) return t("semester.preview.hidden.one");
-    if (hiddenDates > 1) return t("semester.preview.hidden.many", { n: hiddenDates });
-    return t("semester.paywall.text");
-  }, [hiddenDates, t]);
-
   function handleSelectResidence(next: SavedResidence) {
     setPickerOpen(false);
     onChangeResidence(next);
@@ -365,7 +343,7 @@ export function SemesterView({
                 const toneLabel = t(`semester.tone.${kd.tone}`);
                 const { items: visibleContacts, extra } = selectVisibleContacts(kd);
                 const note =
-                  isPro && council !== null && councilState !== "error"
+                  council !== null && councilState !== "error"
                     ? notesByDate.get(kd.date) ?? null
                     : null;
                 const mc = note ? monthCopy(note.month, locale) : null;
@@ -652,36 +630,24 @@ export function SemesterView({
         </div>
       </div>
 
-      {/* Sección El consejo (solo con Pro) */}
-      {isPro && (
-        <CouncilSection
-          semester={semester}
-          council={council}
-          councilState={councilState}
-          notes={councilNotes}
-          sex={sex}
-          today={today}
-          hitLog={hitLog}
-          logSaveError={logSaveError}
-          onChangeSex={onChangeSex}
-          onRetry={onRetryCouncil}
-          onAnswerLog={onAnswerLog}
-        />
-      )}
-
-      {/* Bloque sin Pro: conteo de fechas ocultas (sin revelarlas) + enlace a /pro */}
-      {!isPro && (
-        <section className={styles.paywall} aria-label={t("semester.paywall.cta")}>
-          <p>{paywallText}</p>
-          <Link href="/pro" className={styles.paywallLink}>
-            {t("semester.paywall.cta")}
-          </Link>
-        </section>
-      )}
+      {/* Sección El consejo */}
+      <CouncilSection
+        semester={semester}
+        council={council}
+        councilState={councilState}
+        notes={councilNotes}
+        sex={sex}
+        today={today}
+        hitLog={hitLog}
+        logSaveError={logSaveError}
+        onChangeSex={onChangeSex}
+        onRetry={onRetryCouncil}
+        onAnswerLog={onAnswerLog}
+      />
 
       {/* Pie */}
       <footer className={styles.footer}>
-        {isPro && <p>{t("council.footer")}</p>}
+        <p>{t("council.footer")}</p>
         <p>{t("semester.footer")}</p>
         {!birthTimeKnown && <p>{t("semester.no_time_note")}</p>}
         <Link href={`/carta/${chartId}`} className={styles.backLink}>

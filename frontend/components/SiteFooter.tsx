@@ -12,17 +12,11 @@ export default function SiteFooter() {
         <a href="/guia" className="underline decoration-[var(--line)] hover:text-accent">
           {t("footer.guides")}
         </a>
-        <a href="/regalo" className="underline decoration-[var(--line)] hover:text-accent">
-          {t("footer.gift")}
-        </a>
         <a href="/privacidad" className="underline decoration-[var(--line)] hover:text-accent">
           {t("footer.privacy")}
         </a>
         <a href="/terminos" className="underline decoration-[var(--line)] hover:text-accent">
           {t("footer.terms")}
-        </a>
-        <a href="/reembolsos" className="underline decoration-[var(--line)] hover:text-accent">
-          {t("footer.refunds")}
         </a>
         <a href="/contacto" className="underline decoration-[var(--line)] hover:text-accent">
           {t("footer.contact")}

@@ -215,32 +215,6 @@ export function deleteChart(id: string): void {
     .forEach((k) => localStorage.removeItem(k));
 }
 
-// ── AstroIngeniería Pro unlock (soft paywall, localStorage) ───────────────────
-// Clave: astro_pro_{chartId}. Valor: { unlocked: true, at: ISO, expiresAt: ISO | null }
-// expiresAt null = permanente. Por defecto 30 días desde el unlock.
-
-const PREFIX_PRO = "astro_pro_";
-
-export interface ProUnlockRecord {
-  unlocked: boolean;
-  at: string;
-  expiresAt: string | null;
-  sessionId?: string;
-  source?: "soft" | "stripe";
-}
-
-export function isProUnlocked(_chartId: string): boolean {
-  // H-12: el cliente no otorga Pro. Fuente de verdad: /api/pro/entitlements.
-  return false;
-}
-
-export function unlockPro(
-  _chartId: string,
-  _permanentOrOpts: boolean | { permanent?: boolean; sessionId?: string; source?: "soft" | "stripe" } = false,
-): void {
-  // H-12: no-op. Pro solo existe con entitlement de servidor.
-}
-
 // ── Housekeeping ──────────────────────────────────────────────────────────────
 
 function pruneStorage(): void {

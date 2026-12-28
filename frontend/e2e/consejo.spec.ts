@@ -289,7 +289,7 @@ async function seedChart(
 }
 
 test.describe("El consejo en /semestre/[id]", () => {
-  test("Con Pro: meses, pilares, numerología, línea BaZi en tarjeta abierta, privacidad de solicitud y sin desborde", async ({
+  test("meses, pilares, numerología, línea BaZi en tarjeta abierta, privacidad de solicitud y sin desborde", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -301,14 +301,6 @@ test.describe("El consejo en /semestre/[id]", () => {
     await seedChart(page);
 
     const councilPayloads: Array<Record<string, unknown>> = [];
-
-    await page.route("**/api/pro/entitlements", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ entitlements: [{ sku: "owner", chart_id: null }] }),
-      });
-    });
 
     await page.route("**/api/transits", async (route) => {
       const body = route.request().postDataJSON() as { start_date: string };
@@ -375,56 +367,6 @@ test.describe("El consejo en /semestre/[id]", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("Sin Pro: no pide /api/council y no muestra la sección ni línea BaZi", async ({
-    page,
-  }) => {
-    const consoleErrors: string[] = [];
-    page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(msg.text());
-    });
-    page.on("pageerror", (err) => consoleErrors.push(err.message));
-
-    await seedChart(page);
-
-    let councilCalls = 0;
-
-    await page.route("**/api/pro/entitlements", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ entitlements: [] }),
-      });
-    });
-
-    await page.route("**/api/transits", async (route) => {
-      const body = route.request().postDataJSON() as { start_date: string };
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(buildRichTransitResponse(body.start_date)),
-      });
-    });
-
-    await page.route("**/api/council", async (route) => {
-      councilCalls += 1;
-      await route.fulfill({ status: 500, body: "{}" });
-    });
-
-    await page.goto(`/semestre/${CHART_ID}`);
-
-    await expect(page.locator("h1")).toContainText("Tu fecha clave del mes:");
-    await expect(page.getByRole("heading", { name: "El consejo" })).toHaveCount(0);
-    await expect(page.getByText("El BaZi coincide.")).toHaveCount(0);
-    await expect(page.getByText("Numerología de la escuela Phillips.")).toHaveCount(0);
-    expect(councilCalls).toBe(0);
-
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(1);
-    expect(consoleErrors).toEqual([]);
-  });
-
   test("Elegir Mujer envía sex F sin repetir /api/transits; Quitar este dato lo borra", async ({
     page,
   }) => {
@@ -438,14 +380,6 @@ test.describe("El consejo en /semestre/[id]", () => {
 
     let transitCalls = 0;
     const councilPayloads: Array<Record<string, unknown>> = [];
-
-    await page.route("**/api/pro/entitlements", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ entitlements: [{ sku: "owner", chart_id: null }] }),
-      });
-    });
 
     await page.route("**/api/transits", async (route) => {
       transitCalls += 1;
@@ -505,14 +439,6 @@ test.describe("El consejo en /semestre/[id]", () => {
     await seedChart(page);
 
     let councilAttempts = 0;
-
-    await page.route("**/api/pro/entitlements", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ entitlements: [{ sku: "owner", chart_id: null }] }),
-      });
-    });
 
     await page.route("**/api/transits", async (route) => {
       const body = route.request().postDataJSON() as { start_date: string };
@@ -591,14 +517,6 @@ test.describe("El consejo en /semestre/[id]", () => {
 
     await seedChart(page, { seedLog: seededLog });
 
-    await page.route("**/api/pro/entitlements", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ entitlements: [{ sku: "owner", chart_id: null }] }),
-      });
-    });
-
     await page.route("**/api/transits", async (route) => {
       const body = route.request().postDataJSON() as { start_date: string };
       await route.fulfill({
@@ -662,7 +580,6 @@ test.describe("El consejo en /semestre/[id]", () => {
       ],
     });
     const json = (body: unknown) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
-    await page.route("**/api/pro/entitlements", (route) => route.fulfill(json({ entitlements: [{ sku: "owner", chart_id: null }] })));
     await page.route("**/api/transits", (route) =>
       route.fulfill(json(buildRichTransitResponse(route.request().postDataJSON().start_date))));
     await page.route("**/api/council", (route) => {
@@ -702,14 +619,6 @@ test.describe("El consejo en /semestre/[id]", () => {
     page.on("pageerror", (err) => consoleErrors.push(err.message));
 
     await seedChart(page, { birthOverrides: { birth_time_known: false } });
-
-    await page.route("**/api/pro/entitlements", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ entitlements: [{ sku: "owner", chart_id: null }] }),
-      });
-    });
 
     await page.route("**/api/transits", async (route) => {
       const body = route.request().postDataJSON() as { start_date: string };

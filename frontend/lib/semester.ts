@@ -92,8 +92,6 @@ export interface SavedResidence extends Residence {
   label: string;
 }
 
-export const PREVIEW_DAYS = 30;
-
 const SEMESTER_DAYS = 182;
 const MAX_KEY_DATES = 4;
 const MIN_KEY_DATE_GAP = 10;
@@ -722,71 +720,6 @@ export function buildSemester(data: TransitResponse, maxRows = 14): Semester {
     rows,
     hiddenRows,
     weeks,
-  };
-}
-
-/**
- * Vista sin Pro: calcula el semestre completo y recorta al día `days` (por defecto 30),
- * garantizando que ninguna fecha clave cambie al pasar a Pro.
- */
-export function previewSemester(
-  data: TransitResponse,
-  days = PREVIEW_DAYS,
-  maxRows = 14,
-): Semester & { hiddenDates: number } {
-  const daily = data.daily_load ?? [];
-  const full = buildSemester(data, Infinity);
-
-  if (daily.length === 0) {
-    return { ...full, hiddenDates: 0 };
-  }
-
-  const count = Math.min(Math.max(1, days), daily.length);
-  const previewDaily = daily.slice(0, count);
-  const start = previewDaily[0].date;
-  const end = previewDaily[count - 1].date;
-
-  const dates = full.dates.filter((d) => d.date <= end);
-  const hiddenDates = full.dates.length - dates.length;
-  const topDates = selectTopDates(dates);
-  const weeks = buildWeeks(previewDaily, dates);
-
-  let background: Background | null = null;
-  if (full.background && full.background.start <= end && full.background.end >= start) {
-    background = {
-      ...full.background,
-      exact: full.background.exact.filter((d) => d >= start && d <= end),
-    };
-  }
-
-  const clippedRows: SemesterRow[] = [];
-  for (const row of full.rows) {
-    const bars: RowBar[] = [];
-    for (const bar of row.bars) {
-      if (bar.start > end || bar.end < start) continue;
-      bars.push({
-        ...bar,
-        start: bar.start < start ? start : bar.start,
-        end: bar.end > end ? end : bar.end,
-        exact: bar.exact.filter((d) => d >= start && d <= end),
-      });
-    }
-    if (bars.length > 0) {
-      clippedRows.push({ ...row, bars });
-    }
-  }
-
-  const { rows, hiddenRows } = prioritizeAndSortRows(clippedRows, dates, background, maxRows);
-
-  return {
-    calmUntil: full.calmUntil,
-    dates,
-    topDates,
-    background,
-    rows,
-    hiddenRows,
-    weeks,
-    hiddenDates,
   };
 }
 

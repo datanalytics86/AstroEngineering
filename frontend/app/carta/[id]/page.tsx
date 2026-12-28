@@ -17,25 +17,18 @@ import InterpretationModal from "@/components/InterpretationModal";
 import PlanetPositions from "@/components/PlanetPositions";
 import AspectTable from "@/components/AspectTable";
 import TopicSummarySection from "@/components/TopicSummarySection";
-import DownloadPreviewPdfButton from "@/components/DownloadPreviewPdfButton";
 import { downloadProYearPdf } from "@/lib/download-preview-pdf";
 import { generateHumanProSummary } from "@/lib/pro-human";
 import { generateTierMinus1Content } from "@/lib/tier-minus1";
 import { buildYearMap } from "@/lib/year-map";
 import {
-  getTier1Aspects,
   buildPersonalIntensitySeries,
 } from "@/lib/personal-intensity";
 import ActionButton from "@/components/ActionButton";
 import { useT } from "@/lib/i18n";
-import { trackLearning } from "@/lib/learning";
 import { shareChartUrl } from "@/lib/share";
 import ShareCards from "@/components/ShareCards";
 import Disclaimer from "@/components/Disclaimer";
-import { classifyClimate } from "@/lib/pro/climate";
-import { rollingWindow } from "@/lib/pro/window";
-import type { TeaserMonth } from "@/components/ProOffer";
-import type { YearMapContentV2 } from "@/lib/pro/build-year-map";
 
 export default function CartaPage() {
   const router = useRouter();
@@ -52,16 +45,11 @@ export default function CartaPage() {
   const [transitError, setTransitError] = useState<string | null>(null);
   const [loadingSR, setLoadingSR] = useState(false);
   const [srError, setSrError] = useState<string | null>(null);
-  const [proUnlocked, setProUnlocked] = useState(false);
   const [techOpen, setTechOpen] = useState(false);
   const [solarTick, setSolarTick] = useState(0);
   const [shareCopied, setShareCopied] = useState(false);
   const [yearPdfBusy, setYearPdfBusy] = useState(false);
   const [yearTick, setYearTick] = useState(0);
-  const [yearMapV2, setYearMapV2] = useState<YearMapContentV2 | null>(null);
-  const [checkoutBanner, setCheckoutBanner] = useState<"success" | "cancel" | "error" | null>(
-    null,
-  );
 
   useEffect(() => {
     if (!id) {
@@ -75,85 +63,26 @@ export default function CartaPage() {
     }
     setChart(data.chart);
     setBirthData(data.birthData);
-    setProUnlocked(false);
   }, [id, router]);
-
-  useEffect(() => {
-    if (!id || typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const checkout = params.get("checkout");
-    if (!checkout) return;
-
-    if (checkout === "cancel") {
-      trackLearning("checkout_cancel");
-      setCheckoutBanner("cancel");
-      window.history.replaceState({}, "", `/carta/${id}#pro-unlock-panel`);
-      return;
-    }
-
-    if (checkout === "success") {
-      let cancelled = false;
-      (async () => {
-        try {
-          await fetch("/api/pro/order-status");
-          const res = await fetch("/api/pro/entitlements");
-          const data = (await res.json()) as { entitlements?: { chart_id?: string }[] };
-          if (cancelled) return;
-          if (res.ok && (data.entitlements || []).length > 0) {
-            setProUnlocked(true);
-            trackLearning("checkout_success");
-            setCheckoutBanner("success");
-          } else {
-            setCheckoutBanner("error");
-          }
-        } catch {
-          if (!cancelled) setCheckoutBanner("error");
-        } finally {
-          if (!cancelled) {
-            window.history.replaceState({}, "", `/carta/${id}`);
-          }
-        }
-      })();
-      return () => {
-        cancelled = true;
-      };
-    }
-  }, [id]);
-
-  useEffect(() => {
-    if (!chart || typeof window === "undefined") return;
-    if (window.location.hash !== "#pro-unlock-panel") return;
-    const t = window.setTimeout(() => {
-      document.getElementById("pro-unlock-panel")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }, 80);
-    return () => window.clearTimeout(t);
-  }, [chart]);
 
   const preview = useMemo(
     () =>
       chart
-        ? generateTierMinus1Content(chart, chart.name, locale, birthData?.city, id)
+        ? generateTierMinus1Content(chart, chart.name, locale, birthData?.city)
         : null,
-    [chart, locale, birthData, id]
-  );
-  const tier1Aspects = useMemo(
-    () => (chart ? getTier1Aspects(chart.aspects) : []),
-    [chart]
+    [chart, locale, birthData]
   );
   const intensityData = useMemo(() => {
     if (!id) return [];
     const year = new Date().getFullYear();
     return buildPersonalIntensitySeries(loadYearTransits(id, year), year, locale);
-  }, [id, locale, proUnlocked, yearTick]);
+  }, [id, locale, yearTick]);
   const human = useMemo(
     () => (chart ? generateHumanProSummary(chart, locale) : null),
     [chart, locale],
   );
   const yearMap = useMemo(() => {
-    if (!chart || !id || !proUnlocked) return null;
+    if (!chart || !id) return null;
     const year = new Date().getFullYear();
     return buildYearMap({
       chart,
@@ -163,60 +92,7 @@ export default function CartaPage() {
       lang: locale,
       place: birthData?.city,
     });
-  }, [chart, id, locale, yearTick, solarTick, proUnlocked, birthData]);
-
-  const teaser = useMemo(() => {
-    if (!id) {
-      return { months: [] as TeaserMonth[], keyDateCount: 0, currentHeadline: undefined as string | undefined };
-    }
-    const year = new Date().getFullYear();
-    const transits = loadYearTransits(id, year);
-    const win = rollingWindow();
-    const rows = win.months
-      .map((key) => transits?.timeline?.find((m) => m.month === key))
-      .filter((row): row is NonNullable<typeof row> => Boolean(row));
-    if (rows.length < 3) {
-      return { months: [] as TeaserMonth[], keyDateCount: transits?.key_events?.length ?? 0, currentHeadline: undefined as string | undefined };
-    }
-    const raw = rows.map((r) => r.intensity_score ?? 0);
-    const tense = rows.map((r) => {
-      const ev = r.transits_active ?? [];
-      if (!ev.length) return 0;
-      return ev.filter((e) => e.nature === "tenso").length / ev.length;
-    });
-    const classified = classifyClimate(raw, tense);
-    const months: TeaserMonth[] = rows.map((r, i) => ({
-      key: r.month,
-      label: r.month,
-      climate: classified.climate[i],
-    }));
-    const current = win.start;
-    const idx = months.findIndex((m) => m.key === current);
-    const currentHeadline =
-      idx >= 0
-        ? `${months[idx].label} · ${classified.climate[idx]}`
-        : undefined;
-    return {
-      months,
-      keyDateCount: transits?.key_events?.length ?? transits?.exact_aspects_calendar?.length ?? 0,
-      currentHeadline,
-    };
-  }, [id, yearTick]);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/pro/entitlements")
-      .then((r) => r.json())
-      .then((d: { entitlements?: { chart_id?: string }[] }) => {
-        if (cancelled) return;
-        const list = d.entitlements || [];
-        setProUnlocked(list.length > 0);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  }, [chart, id, locale, yearTick, solarTick, birthData]);
 
   function scrollToTopics() {
     document
@@ -253,7 +129,6 @@ export default function CartaPage() {
       setTransitError(null);
       saveYearTransits(id, year, await res.json());
       setYearTick((n) => n + 1);
-      trackLearning("year_calculated", { stay: true });
     } catch (e) {
       setTransitError(e instanceof Error ? e.message : "Error desconocido");
     } finally {
@@ -307,24 +182,10 @@ export default function CartaPage() {
   }, [id, chart, birthData]);
 
   useEffect(() => {
-    if (!proUnlocked || !id) return;
+    if (!id || !chart || !birthData) return;
     if (!loadSolarReturn(id)) void handleEnsureSolar();
-    let cancelled = false;
-    fetch("/api/pro/year-map", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lang: locale }),
-    })
-      .then((r) => r.json())
-      .then((d: YearMapContentV2) => {
-        if (!cancelled && d?.months?.length) setYearMapV2(d);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [proUnlocked, id, locale]);
+  }, [id, chart, birthData]);
 
   if (!chart || !preview) {
     return (
@@ -370,7 +231,7 @@ export default function CartaPage() {
           >
             {t("semester.entry.cta")}
           </ActionButton>
-          {proUnlocked && yearMap ? (
+          {yearMap && (
             <ActionButton
               variant="secondary"
               accent="indigo"
@@ -387,8 +248,6 @@ export default function CartaPage() {
             >
               {yearPdfBusy ? t("chart.pro.year.downloading") : t("chart.pro.year.pdf")}
             </ActionButton>
-          ) : (
-            preview && <DownloadPreviewPdfButton content={preview} variant="secondary" />
           )}
         </div>
         {birthData && (
@@ -410,25 +269,6 @@ export default function CartaPage() {
         )}
         <ShareCards />
       </div>
-
-      {checkoutBanner && (
-        <div
-          className={`mb-5 rounded-lg border p-4 text-sm ${
-            checkoutBanner === "success"
-              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-              : checkoutBanner === "cancel"
-                ? "bg-slate-50 border-slate-200 text-slate-600"
-                : "bg-red-50 border-red-200 text-red-600"
-          }`}
-          role="status"
-        >
-          {checkoutBanner === "success"
-            ? t("pay.checkout.success")
-            : checkoutBanner === "cancel"
-              ? t("pay.checkout.cancel")
-              : t("pay.checkout.error")}
-        </div>
-      )}
 
       {transitError && (
         <div className="mb-5 bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-600">
@@ -512,23 +352,12 @@ export default function CartaPage() {
       )}
 
       {/* 3. Six topics — real value */}
-      <div id="astro-pro-section" className="mb-10">
+      <div className="mb-10">
         <TopicSummarySection
           preview={preview}
-          isPro={proUnlocked}
-          tier1Aspects={tier1Aspects}
           intensityData={intensityData}
-          onCalcYear={handleCalcYear}
           yearLoading={loadingTransits}
-          yearError={transitError}
-          chart={chart}
-          chartId={id}
           yearMap={yearMap}
-          yearMapV2={yearMapV2}
-          birth={birthData}
-          teaserMonths={teaser.months}
-          keyDateCount={teaser.keyDateCount}
-          currentHeadline={teaser.currentHeadline}
         />
       </div>
 

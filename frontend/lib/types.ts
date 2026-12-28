@@ -247,12 +247,6 @@ export interface TierMinus1Content {
   birthTimeLabel: string;
   birthPlace: string;
   sections: TierMinus1Section[];
-  ctaKicker: string;
-  ctaHeadline: string;
-  ctaBody: string;
-  ctaButton: string;
-  ctaUrl: string;
-  footer: string;
 }
 
 /** Punto mensual del Índice de Intensidad Personal. */

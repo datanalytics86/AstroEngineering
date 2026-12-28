@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ActionButton from "@/components/ActionButton";
+import { safeNext } from "@/lib/auth/owner";
 import { useT } from "@/lib/i18n";
 
 type SubmitState = "idle" | "submitting" | "error" | "unavailable" | "success";
@@ -24,6 +25,8 @@ export default function AccesoPage() {
       if (res.ok) {
         setKey("");
         setStatus("success");
+        // Carga completa: el servidor debe ver la sesión recién creada.
+        window.location.assign(safeNext(new URLSearchParams(window.location.search).get("next")));
         return;
       }
       if (res.status === 404) {

@@ -7,7 +7,7 @@ test("home renders", async ({ page }) => {
 });
 
 test("legal pages render with placeholders, not invented identity", async ({ page }) => {
-  for (const path of ["/privacidad", "/terminos", "/reembolsos", "/contacto"]) {
+  for (const path of ["/privacidad", "/terminos", "/contacto"]) {
     const res = await page.goto(path);
     expect(res?.ok(), path).toBeTruthy();
     const text = await page.locator("body").innerText();
@@ -16,12 +16,25 @@ test("legal pages render with placeholders, not invented identity", async ({ pag
   }
 });
 
-test("/pro renders waitlist, not a fake paid confirmation", async ({ page }) => {
-  const res = await page.goto("/pro");
-  expect(res?.ok()).toBeTruthy();
-  const text = await page.locator("body").innerText();
-  expect(text.toLowerCase()).not.toContain("pago confirmado");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+test("no queda nada del producto de pago", async ({ page }) => {
+  for (const path of ["/pro", "/regalo", "/reembolsos", "/api/pro/entitlements", "/api/billing/status"]) {
+    expect((await page.request.get(path)).status(), path).toBe(404);
+  }
+  for (const path of ["/", "/nueva", "/mis-mapas", "/privacidad"]) {
+    await page.goto(path);
+    expect(await page.locator("body").innerText(), path).not.toMatch(/gratis|pago único|\bPro\b|suscripci/i);
+  }
+});
+
+test("la política de contenido llega al navegador y no rompe ninguna página", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+  for (const path of ["/", "/en", "/nueva", "/en/nueva", "/mis-mapas", "/acceso", "/glosario", "/privacidad"]) {
+    const res = await page.goto(path, { waitUntil: "networkidle" });
+    expect(res?.headers()["content-security-policy"], path).toContain("frame-ancestors 'none'");
+  }
+  expect(errors).toEqual([]);
 });
 
 test("source code link is in the footer", async ({ page }) => {
@@ -39,7 +52,7 @@ test("/en sets html lang and hreflang", async ({ page }) => {
 });
 
 test("SEO guide and share card pages render", async ({ page }) => {
-  for (const path of ["/guia", "/guia/mercurio-retrogrado-2027", "/s/areas", "/regalo"]) {
+  for (const path of ["/guia", "/guia/mercurio-retrogrado-2027", "/s/areas"]) {
     const res = await page.goto(path);
     expect(res?.ok(), path).toBeTruthy();
     await expect(page.locator("h1")).toBeVisible();

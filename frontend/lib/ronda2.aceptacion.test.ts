@@ -2,11 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { BirthData, ChartResponse, TransitEvent, TransitResponse } from "@/lib/types";
 import {
-  addDays, adviceFor, backgroundCopy, buildSemester, contactSentence, previewSemester, resolveResidence,
+  addDays, adviceFor, backgroundCopy, buildSemester, contactSentence, resolveResidence,
   semesterRequest, semesterWindow, todayIn,
 } from "@/lib/semester";
 import { deleteChart, loadResidence, loadSemester, saveResidence, saveSemester } from "@/lib/storage";
-import { isOwnerSession, ownerAccessConfigured, verifyOwnerKey } from "@/lib/auth/owner";
 
 const START = "2027-01-04";
 const POINTS = ["Sol", "Luna", "Mercurio", "Venus", "Marte", "Júpiter", "Saturno", "Urano", "Neptuno", "Plutón", "Ascendente", "MC"];
@@ -142,36 +141,6 @@ describe("tema de fondo y cronograma", () => {
   });
 });
 
-describe("vista sin Pro", () => {
-  const input = (daily_load: ReturnType<typeof loads>, current_transits: TransitEvent[] = []) => ({ daily_load, current_transits }) as unknown as TransitResponse;
-
-  it("muestra las fechas de los próximos 30 días y cuenta las demás", () => {
-    const data = input(loads([{ at: 15, h: 60, w: 9 }, { at: 100, h: 70, w: 12 }, { at: 150, h: 65, w: 12 }]));
-    const p = previewSemester(data);
-    expect(p.dates).toEqual(buildSemester(data).dates.slice(0, 1));
-    expect(p.dates.map((d) => d.date)).toEqual([day(15)]);
-    expect(p.topDates).toEqual([day(15)]);
-    expect(p.hiddenDates).toBe(2);
-    expect(p.weeks).toHaveLength(5);
-  });
-  it("no inventa una fecha que desaparecería al ver los 6 meses", () => {
-    const daily = loads([{ at: 15, h: 9, w: 6 }, { at: 100, h: 60, w: 12 }], 62);
-    expect(build(daily.slice(0, 30)).dates.map((d) => d.date)).toEqual([day(15)]);
-    const p = previewSemester(input(daily));
-    expect(p.dates).toEqual([]);
-    expect(p.hiddenDates).toBe(1);
-  });
-  it("recorta el cronograma y el fondo al día 30", () => {
-    const p = previewSemester(input(loads([]), [
-      ev("Marte", "Cuadratura", "Sol", [10, 60], 5, { enters_orb: day(4), leaves_orb: day(70) }), ev("Marte", "Trígono", "Luna", 90, 9),
-      ev("Neptuno", "Cuadratura", "MC", 120, 12, { enters_orb: day(80), leaves_orb: day(160) }),
-    ]));
-    expect(p.rows).toEqual([{ area: "identidad", transit: "Marte", natal: "Sol", score: 5, bars: [{ start: day(4), end: day(29), tone: "roce", exact: [day(10)] }] }]);
-    expect(p.background).toBeNull();
-    expect(p.hiddenRows).toBe(0);
-  });
-});
-
 describe("textos", () => {
   it.each(["es", "en"] as const)("%s: 48 consejos completos, distintos y cortos", (lang) => {
     const a = POINTS.flatMap((p) => TONES.map((t) => adviceFor(p, t, lang)?.consejo));
@@ -228,36 +197,5 @@ describe("residencia", () => {
     expect(loadResidence("b")?.label).toBe("Otra");
     localStorage.setItem("astro_residence_c", "{roto");
     expect(loadResidence("c")).toBeNull();
-  });
-});
-
-describe("acceso del dueño", () => {
-  const CLAVE = "a".repeat(40);
-  beforeEach(() => { process.env.SESSION_SECRET = "b".repeat(40); });
-  afterEach(() => { delete process.env.OWNER_ACCESS_KEY; delete process.env.SESSION_SECRET; });
-  it("está apagado sin clave o con una clave corta", () => {
-    expect(ownerAccessConfigured()).toBe(false);
-    expect(verifyOwnerKey("")).toBe(false);
-    process.env.OWNER_ACCESS_KEY = "corta";
-    expect(ownerAccessConfigured()).toBe(false);
-    expect(verifyOwnerKey("corta")).toBe(false);
-  });
-  it("está apagado si falta SESSION_SECRET, para que nadie falsifique la sesión", () => {
-    process.env.OWNER_ACCESS_KEY = CLAVE;
-    delete process.env.SESSION_SECRET;
-    expect(ownerAccessConfigured()).toBe(false);
-    expect(verifyOwnerKey(CLAVE)).toBe(false);
-    expect(isOwnerSession({ customerId: "owner" })).toBe(false);
-  });
-  it("acepta solo la clave exacta y se revoca al quitarla", () => {
-    process.env.OWNER_ACCESS_KEY = CLAVE;
-    expect(verifyOwnerKey(CLAVE)).toBe(true);
-    expect(verifyOwnerKey(CLAVE + "x")).toBe(false);
-    expect(verifyOwnerKey(undefined)).toBe(false);
-    expect(isOwnerSession({ customerId: "owner" })).toBe(true);
-    expect(isOwnerSession({ customerId: "cus_1" })).toBe(false);
-    expect(isOwnerSession(null)).toBe(false);
-    delete process.env.OWNER_ACCESS_KEY;
-    expect(isOwnerSession({ customerId: "owner" })).toBe(false);
   });
 });

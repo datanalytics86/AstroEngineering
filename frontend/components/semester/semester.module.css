@@ -66,7 +66,6 @@
 .pill:focus-visible,
 .card:focus-visible,
 .more:focus-visible,
-.paywallLink:focus-visible,
 .backLink:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
@@ -406,43 +405,6 @@
   font-size: 17px;
   font-weight: 600;
   margin: 0;
-}
-
-.paywall {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin-top: 24px;
-  padding: 16px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--card-solid);
-  font-size: 15px;
-}
-
-.paywall p {
-  margin: 0;
-  color: var(--ink);
-}
-
-.paywallLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid var(--accent);
-  border-radius: var(--r-pill);
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.paywallLink:hover {
-  background: var(--accent-soft);
 }
 
 .footer {

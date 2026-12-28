@@ -431,10 +431,9 @@ export default function TransitosPage() {
 
   const [chart, setChart]       = useState<ChartResponse | null>(null);
   const [birthData, setBirthData] = useState<BirthData | null>(null);
-  const [isPro, setIsPro] = useState(false);
 
   const currentYear = new Date().getFullYear();
-  const years = isPro ? [currentYear, currentYear + 1] : [currentYear];
+  const years = [currentYear, currentYear + 1];
 
   const [selectedYear, setSelectedYear]     = useState<number>(currentYear);
   const [cache, setCache]                   = useState<Record<number, TransitResponse>>({});
@@ -463,19 +462,6 @@ export default function TransitosPage() {
     setBirthData(c.birthData);
   }, [id, router]);
 
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/pro/entitlements")
-      .then((r) => r.json())
-      .then((d: { entitlements?: unknown[] }) => {
-        if (!cancelled) setIsPro((d.entitlements || []).length > 0);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const fetchYear = useCallback(
     async (year: number) => {
       if (!chart || !birthData) return;
@@ -486,20 +472,12 @@ export default function TransitosPage() {
         return next;
       });
       try {
-        let start_date = `${year}-01-01`;
-        let end_date = `${year}-12-31`;
-        if (!isPro) {
-          const now = new Date();
-          start_date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
-          const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-          end_date = `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, "0")}-${String(last.getDate()).padStart(2, "0")}`;
-        }
         const res = await postWithWakingRetry(
           "/api/transits",
           {
             natal_planets: natalPointsForTransits(chart, birthData),
-            start_date,
-            end_date,
+            start_date: `${year}-01-01`,
+            end_date: `${year}-12-31`,
             latitude:      birthData.latitude,
             longitude:     birthData.longitude,
           },
@@ -525,14 +503,14 @@ export default function TransitosPage() {
         setLoadingYear(null);
       }
     },
-    [chart, birthData, id, isPro, t]
+    [chart, birthData, id, t]
   );
 
   const ensureYear = useCallback(
     (year: number) => {
       if (cache[year]) return;
       const stored = loadYearTransits(id, year);
-      if (stored && (isPro || (stored.timeline?.length ?? 0) <= 2)) {
+      if (stored) {
         setCache((prev) => ({ ...prev, [year]: stored }));
         return;
       }
@@ -540,7 +518,7 @@ export default function TransitosPage() {
         void fetchYear(year);
       }
     },
-    [cache, id, chart, birthData, fetchYear, isPro]
+    [cache, id, chart, birthData, fetchYear]
   );
 
   // Ensure the selected year is loaded (also covers the current year on mount,
@@ -572,9 +550,6 @@ export default function TransitosPage() {
   const data = cache[selectedYear] ?? null;
   const orderedTimeline = data ? [...data.timeline].sort((a, b) => a.month.localeCompare(b.month)) : [];
   const nowMonth = `${currentYear}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
-  const visibleTimeline = isPro
-    ? orderedTimeline
-    : orderedTimeline.filter((m) => m.month === nowMonth);
   const isLoading = loadingYear === selectedYear && !data;
   const yearError = errorByYear[selectedYear];
 
@@ -618,14 +593,6 @@ export default function TransitosPage() {
           </h1>
           <p className="text-ink-2 font-mono text-sm mt-1">{chart.name}</p>
           <p className="text-ink-3 text-sm mt-2 max-w-xl">{t("transits.orientation")}</p>
-          {!isPro && (
-            <p className="text-sm text-ink-2 mt-3">
-              {t("transits.gated")}{" "}
-              <a href="/pro" className="text-accent underline">
-                {t("nav.pro")}
-              </a>
-            </p>
-          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
@@ -761,7 +728,7 @@ export default function TransitosPage() {
             <div className="space-y-6">
               {/* Month chips */}
               <div className="flex flex-wrap gap-2">
-                {visibleTimeline.map((m) => {
+                {orderedTimeline.map((m) => {
                   let label = m.month;
                   try {
                     label = capitalizeFirst(

@@ -19,16 +19,8 @@ import type {
   TopicId,
 } from "./types";
 import { scoreAllTopics } from "./topic-summary";
-import { siteUrl } from "./site";
 
 type Lang = "es" | "en";
-
-const SITE_ORIGIN = siteUrl();
-
-export function proCtaUrl(chartId?: string): string {
-  if (chartId) return `${SITE_ORIGIN}/carta/${encodeURIComponent(chartId)}#pro-unlock-panel`;
-  return `${SITE_ORIGIN}/nueva?from=pdf_pro`;
-}
 
 // ── Badges ────────────────────────────────────────────────────────────────────
 
@@ -1097,25 +1089,6 @@ function coverCopy(lang: Lang) {
       };
 }
 
-function ctaCopy(firstName: string, lang: Lang) {
-  const who = firstName || (lang === "en" ? "you" : "ti");
-  return lang === "en"
-    ? {
-        kicker: "When you want to go further",
-        headline: "This is only the first look",
-        body: `${who === "you" ? "This" : `${who}, this`} preview is the door, not the house. The full version goes into your current moment: the pulse of the next twelve months and the pieces that weigh most on your map. No rush. When you want to go further, it is one tap away.`,
-        button: "See the pulse of your year on your chart",
-        footer: "AstroEngine · personal preview · not a technical report",
-      }
-    : {
-        kicker: "Cuando quieras ir más lejos",
-        headline: "Esto es solo el primer vistazo",
-        body: `${firstName ? `${firstName}, este` : "Este"} preview es la puerta, no la casa. La versión completa entra en tu momento actual: el pulso de los próximos doce meses y las piezas que más pesan en tu mapa. Sin prisa. Cuando quieras ir más lejos, está a un toque.`,
-        button: "Ver el pulso de tu año en tu carta",
-        footer: "AstroEngine · preview personal · no es un informe técnico",
-      };
-}
-
 // ── Public API ────────────────────────────────────────────────────────────────
 
 export function generateTierMinus1Content(
@@ -1123,13 +1096,11 @@ export function generateTierMinus1Content(
   name: string,
   lang: Lang = "es",
   place?: string,
-  chartId?: string
 ): TierMinus1Content {
   const displayName = (name || chart.name || "").trim() || (lang === "en" ? "Your map" : "Tu mapa");
   const firstName = firstNameOf(displayName);
   const scores = scoreAllTopics(chart);
   const cover = coverCopy(lang);
-  const cta = ctaCopy(firstName, lang);
 
   const sections: TierMinus1Section[] = scores.map((s) => {
     const badge = strengthToBadge(s.strength);
@@ -1162,14 +1133,8 @@ export function generateTierMinus1Content(
     birthTimeLabel: chart.birth_time || "",
     birthPlace: (place || "").trim(),
     sections,
-    ctaKicker: cta.kicker,
-    ctaHeadline: cta.headline,
-    ctaBody: cta.body,
-    ctaButton: cta.button,
-    ctaUrl: proCtaUrl(chartId),
-    footer: cta.footer,
   };
 
-  assertClean("cta", `${content.ctaHeadline} ${content.ctaBody} ${content.coverLead}`);
+  assertClean("cover", content.coverLead);
   return content;
 }
