@@ -38,7 +38,7 @@ Guía corta y **actual**.
 |----------|-------|-------|
 | `NEXT_PUBLIC_API_URL` | `https://astroengine-backend.onrender.com` | **Sin trailing slash. No localhost en prod.** Root dir: `frontend`. Debe ser el host que sirve `/api/*` (no el stub corto). Si falta, `next.config.mjs` usa este valor. El build **falla** si `VERCEL_ENV=production` y apunta a localhost o a `astroengine.onrender.com`. |
 | `BACKEND_PROXY_KEY` | el mismo secreto que en Render | Server-only. Lo manda el proxy Next como `X-Astro-Proxy-Key`. |
-| `NEXT_PUBLIC_SITE_URL` | `https://astro-engineering.vercel.app` | Canónico hasta D3. Allowlist de checkout y `lib/site.ts`. |
+| `NEXT_PUBLIC_SITE_URL` | `https://astro-engineering.vercel.app` | Dirección del sitio (`lib/site.ts`). |
 | `NEXT_PUBLIC_LEGAL_NAME` | responsable del sitio | Se ve en los textos legales. No va en el repositorio. |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | correo de contacto | Igual que el anterior. Si falta uno, se ve el aviso de borrador. |
 
@@ -49,32 +49,20 @@ Guía corta y **actual**.
 | `BACKEND_URL` | misma URL del BE | Server-only en proxies; si falta, usa `NEXT_PUBLIC_API_URL` |
 | `NEXT_PUBLIC_SENTRY_DSN` | DSN frontend | Fail-soft |
 | `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` | Opcional |
-| `STRIPE_SECRET_KEY` | `sk_live_…` o `sk_test_…` | Activa Checkout real de Pro ($2.99). Sin ella, el CTA sigue en modo investigación (“¿pagarías?”). |
-| `STRIPE_WEBHOOK_SECRET` | `whsec_…` | Opcional. Endpoint: `https://astro-engineering.vercel.app/api/checkout/webhook` (evento `checkout.session.completed`) |
-| `STRIPE_PRICE_ID` | `price_…` | Opcional. Si falta, se crea un price de $2.99 USD en la sesión |
 | `SITE_URL` | (opcional) | Alias server-side de `NEXT_PUBLIC_SITE_URL` |
 
-### Vercel — Oleada 2 (pagos / sesión / analítica)
-
-Hasta D1 **no** se cobra. Producción debe quedar en waitlist.
+### Vercel — sitio privado (obligatorias para usarlo)
 
 | Variable | Valor | Notas |
 |----------|-------|-------|
-| `PRO_MODE` | `waitlist` | `live` solo con proveedor que cobra y D1 escrito. `dev` se ignora en producción. |
-| `BILLING_PROVIDER` | `mock` | `lemonsqueezy` **no** sin `LEMONSQUEEZY_ENABLED=true` y sí escrito de D1. |
-| `DATA_ENC_KEY` | 32 bytes hex (64 chars) o base64 | AES-256-GCM de nacimiento. Obligatorio en prod. |
-| `CHART_PEPPER` | 32 bytes | HMAC fingerprint. Obligatorio en prod. |
-| `SESSION_SECRET` | mínimo 32 caracteres | Cookies `ae_session` / magic tokens. Obligatorio (>= 32 chars) también para habilitar `OWNER_ACCESS_KEY`. |
-| `OWNER_ACCESS_KEY` | mínimo 32 caracteres (opcional, server-only) | Habilita el acceso privado del dueño en `/acceso` (`POST /api/auth/owner`, límite 10/hora). Requiere `SESSION_SECRET` >= 32 caracteres; si falta cualquiera de las dos o es menor a 32 caracteres, la ruta responde `404`. Quitar esta variable en Vercel revoca el acceso de inmediato. |
-| `DATABASE_URL` | Neon | **No cableado aún.** Store = memoria; órdenes no sobreviven al cold start. |
-| `RESEND_API_KEY` | `re_…` | Magic link y opt-in. Sin key, el flujo existe pero no manda correo. |
-| `RESEND_FROM` | `AstroEngine <…>` | |
-| `NEXT_PUBLIC_POSTHOG_KEY` | opcional | Sin key, analytics no-op. |
-| `NEXT_PUBLIC_POSTHOG_HOST` | `https://us.i.posthog.com` | |
-| `LEMONSQUEEZY_ENABLED` | no definir | 🛑 D1. No poner `true`. |
-| `LEMONSQUEEZY_API_KEY` | no definir | 🛑 D1 |
+| `OWNER_ACCESS_KEY` | mínimo 32 caracteres | La clave que se escribe en `/acceso`. Límite: 10 intentos por hora. |
+| `SESSION_SECRET` | mínimo 32 caracteres, distinta de la anterior | Firma la sesión, que dura 30 días. Cambiarla cierra todas las sesiones. |
 
-Stripe (`STRIPE_SECRET_KEY`) sigue como adaptador portado. No usar en Chile para cobro v1. El monto ya no es $2.99: sale del catálogo (US$9.99).
+- **Con las dos puestas,** todas las páginas llevan a `/acceso` y las rutas `/api/*` responden 401 sin sesión. Solo quedan abiertas `/acceso`, `/api/auth/owner`, `/api/health` y `/robots.txt`.
+- **En producción, si falta alguna,** el sitio queda cerrado para todos.
+- **En local, sin claves,** queda abierto.
+
+Las variables de pagos, correo y analítica (`STRIPE_*`, `LEMONSQUEEZY_*`, `PRO_MODE`, `BILLING_PROVIDER`, `DATA_ENC_KEY`, `CHART_PEPPER`, `CRON_SECRET`, `RESEND_*`, `NEXT_PUBLIC_POSTHOG_*`) ya no se usan y se pueden quitar.
 
 > **Hueco humano:** este repo no puede leer los dashboards de Vercel/Render. Verificar en UI que los valores de prod coinciden con la tabla. No inventar secrets.
 
@@ -91,7 +79,6 @@ Verificado contra producción (no contra dashboards):
 | `GET /api/calendar?year=2026&month=8` | 200 |
 | `GET /api/mundane/countries` | 200 |
 | Headers FE | CSP, nosniff, DENY, Referrer-Policy, Permissions-Policy |
-| Pro paywall | Hasta este deploy: soft unlock + pregunta “¿pagarías $2.99?”. Checkout Stripe queda listo; se enciende con `STRIPE_SECRET_KEY`. |
 
 Cold start: keepalive cada 10 min + ping `/api/health` al abrir el sitio (una vez por pestaña).
 
@@ -121,11 +108,8 @@ curl -s https://astroengine-backend.onrender.com/health
 # Headers de seguridad (FE)
 curl -sI https://astro-engineering.vercel.app | grep -iE "content-security-policy|x-content-type|x-frame|referrer-policy|permissions-policy"
 
-# Smoke vía FE proxy (camino real del usuario)
-curl -s -X POST "https://astro-engineering.vercel.app/api/chart" \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Smoke","birth_date":"1990-05-15","birth_time":"14:30","latitude":-33.4489,"longitude":-70.6693,"timezone_offset":-4}'
-
+# Sitio privado: sin sesión, el cálculo debe responder 401
+curl -s -o /dev/null -w '%{http_code}\n' -X POST "https://astro-engineering.vercel.app/api/chart"
 
 # API directa: GET /health (sin proxy key). POST /api/* en production = 403 sin X-Astro-Proxy-Key.
 curl -s https://astroengine-backend.onrender.com/health
@@ -133,9 +117,9 @@ curl -s https://astroengine-backend.onrender.com/health
 
 ### UI manual
 
-- Portada → `/nueva` → calcular carta
+- `/acceso` con la clave → `/nueva` → calcular carta
 - Tránsitos de una carta guardada
-- `/semestre` de una carta, con y sin acceso del dueño
+- `/semestre` de una carta. En otro navegador, sin clave, debe pedir entrar
 - ES/EN sin claves rotas
 - Consola: cero errores propios de la app
 

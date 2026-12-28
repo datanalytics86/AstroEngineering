@@ -20,6 +20,10 @@ Las celdas **PENDIENTE 🛑** bloquean cobro real (D1), lanzamiento (D2) o copy 
 | D10 | Suscripción Plus | **Apagada** (feature flag). Go/no-go §4.3 no cumplido (no hay 30 días de ventas reales). | Recomendación §0 | **ACEPTADO** |
 | D11 | Identidad legal | Solo nombre y correo, desde Vercel (`NEXT_PUBLIC_LEGAL_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL`). Sin RUT ni dirección mientras no se cobre (dueño, 2026-12-28). **No se inventa nada.** | Dueño | Falta cargar los dos valores. RUT y domicilio 🛑 antes de cobrar (Reglamento de Comercio Electrónico) |
 
+## Cambio de rumbo (dueño, 2026-12-28)
+
+El producto de pago se retira. El sitio queda para uso del dueño, que contrastará hechos con el pronóstico. Se borraron pagos, regalos, lista de espera, correos, analítica y la vista recortada a 30 días. D1 queda sin efecto; el código anterior sigue en el historial (`ed962a3`).
+
 ## Decisiones de diseño que A0 cierra ahora (reversibles, cubiertas por el SPEC)
 
 | ID | Tema | Decisión | Quién ejecuta |

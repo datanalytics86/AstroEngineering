@@ -125,12 +125,12 @@ export const en = {
 
   // ── Mapa del año ──
   "chart.pro.badge": "Year map",
-  "chart.pro.title_unlocked": "How this year feels",
-  "chart.pro.unlocked_subtitle_paid": "The next 12 months, one by one.",
+  "chart.pro.title_unlocked": "How {year} feels",
+  "chart.pro.unlocked_subtitle_paid": "January to December, month by month.",
   "chart.pro.year.pdf": "Take the year map",
   "chart.pro.year.downloading": "Preparing your map…",
   "chart.pro.solar.title": "The tone of this year",
-  "chart.pro.forecast.title": "From here to December",
+  "chart.pro.forecast.title": "The rest of the year",
   "chart.pro.months.title": "The 12 months",
   "chart.pro.month.open": "See the 6 areas",
   "chart.pro.month.close": "Close month",

@@ -1,5 +1,5 @@
 /**
- * Resumen por Temas — capa freemium accesible y shareable.
+ * Resumen por temas.
  * Basado en arquetipos de natal-interpretations + chart-summary.
  * 6 temas fijos: Amor, Dinero, Trabajo, Salud, Familia, Crecimiento.
  */

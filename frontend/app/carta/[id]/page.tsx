@@ -20,6 +20,7 @@ import TopicSummarySection from "@/components/TopicSummarySection";
 import { downloadProYearPdf } from "@/lib/download-preview-pdf";
 import { generateHumanProSummary } from "@/lib/pro-human";
 import { generateTierMinus1Content } from "@/lib/tier-minus1";
+import { mapYear, solarReturnYear } from "@/lib/map-year";
 import { buildYearMap } from "@/lib/year-map";
 import {
   buildPersonalIntensitySeries,
@@ -74,7 +75,7 @@ export default function CartaPage() {
   );
   const intensityData = useMemo(() => {
     if (!id) return [];
-    const year = new Date().getFullYear();
+    const year = mapYear();
     return buildPersonalIntensitySeries(loadYearTransits(id, year), year, locale);
   }, [id, locale, yearTick]);
   const human = useMemo(
@@ -83,7 +84,7 @@ export default function CartaPage() {
   );
   const yearMap = useMemo(() => {
     if (!chart || !id) return null;
-    const year = new Date().getFullYear();
+    const year = mapYear();
     return buildYearMap({
       chart,
       transits: loadYearTransits(id, year),
@@ -104,19 +105,14 @@ export default function CartaPage() {
     if (!chart || !birthData || !id) return;
     setLoadingTransits(true);
     setTransitError(null);
-    const year = new Date().getFullYear();
-    const start = new Date();
-    const startDate = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-01`;
-    const end = new Date(start);
-    end.setMonth(end.getMonth() + 12);
-    const endDate = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-01`;
+    const year = mapYear();
     try {
       const res = await postWithWakingRetry(
         "/api/transits",
         {
           natal_planets: natalPointsForTransits(chart, birthData),
-          start_date: startDate,
-          end_date: endDate,
+          start_date: `${year}-01-01`,
+          end_date: `${year}-12-31`,
           latitude: birthData.latitude,
           longitude: birthData.longitude,
         },
@@ -138,7 +134,8 @@ export default function CartaPage() {
 
   async function handleEnsureSolar() {
     if (!chart || !birthData || !id) return;
-    if (loadSolarReturn(id)) return;
+    const year = solarReturnYear(birthData.birth_date);
+    if (loadSolarReturn(id)?.sr_year === year) return;
     setLoadingSR(true);
     setSrError(null);
     const sunPlanet = chart.planets.find((p) => p.name === "Sol");
@@ -147,7 +144,6 @@ export default function CartaPage() {
       return;
     }
     try {
-      const year = new Date().getFullYear();
       const res = await postWithWakingRetry(
         "/api/solar-return",
         {
@@ -176,14 +172,13 @@ export default function CartaPage() {
 
   useEffect(() => {
     if (!id || !chart || !birthData) return;
-    const year = new Date().getFullYear();
-    if (!loadYearTransits(id, year)) void handleCalcYear();
+    if (!loadYearTransits(id, mapYear())) void handleCalcYear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, chart, birthData]);
 
   useEffect(() => {
     if (!id || !chart || !birthData) return;
-    if (!loadSolarReturn(id)) void handleEnsureSolar();
+    void handleEnsureSolar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, chart, birthData]);
 

@@ -17,6 +17,7 @@ import { useT } from "@/lib/i18n";
 import { downloadProYearPdf } from "@/lib/download-preview-pdf";
 import type { YearMapContent } from "@/lib/year-map";
 import Disclaimer from "@/components/Disclaimer";
+import { mapYear } from "@/lib/map-year";
 
 export interface TopicSummarySectionProps {
   preview: TierMinus1Content;
@@ -193,7 +194,7 @@ export default function TopicSummarySection({
                 {t("chart.pro.badge")}
               </p>
               <h3 className="font-semibold text-lg sm:text-xl text-ink">
-                {t("chart.pro.title_unlocked")}
+                {t("chart.pro.title_unlocked", { year: yearMap?.year ?? mapYear() })}
               </h3>
               <p className="text-sm text-ink-2 mt-1.5 leading-relaxed">
                 {t("chart.pro.unlocked_subtitle_paid")}

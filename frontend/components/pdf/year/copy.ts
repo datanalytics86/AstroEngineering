@@ -13,7 +13,7 @@ export function copy(en: boolean) {
     thesis: en
       ? "Not a horoscope. A laboratory map: climate, the months that weigh, and what each life area asks — written so you can use it."
       : "No es un horóscopo. Un mapa de laboratorio: clima, los meses que pesan y lo que pide cada área — escrito para usarlo.",
-    sampleNote: en ? "Sample plate. Your Pro is drawn from your sky." : "Placa de muestra. Tu Pro se traza con tu cielo.",
+    sampleNote: en ? "Sample plate. Yours is drawn from your sky." : "Placa de muestra. El tuyo se traza con tu cielo.",
     holdThese: en ? "Hold these months" : "Estos meses pesan",
     contents: en ? "Plates" : "Placas",
     plates: en
@@ -37,12 +37,12 @@ export function copy(en: boolean) {
       ? [
           "The three months above are the year in twenty seconds.",
           "Plate 02 is the one you pin. The rest you open on the first.",
-          "Plate 08 is the log. One box a month. That is Pro, used.",
+          "Plate 08 is the log. One box a month. That is how you check it.",
         ]
       : [
           "Los tres meses de arriba son el año en veinte segundos.",
           "La placa 02 se clava. El resto se abre el día uno.",
-          "La placa 08 es el registro. Una casilla al mes. Eso es Pro, usado.",
+          "La placa 08 es el registro. Una casilla al mes. Así lo compruebas.",
         ],
     serial: (name: string, year: number) => {
       const initials = name

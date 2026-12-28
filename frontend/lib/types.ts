@@ -104,6 +104,8 @@ export interface ChartResponse {
   ascendant: AnglePoint;
   midheaven: AnglePoint;
   aspects: Aspect[];
+  /** Solo en un retorno solar: el año pedido. */
+  sr_year?: number;
 }
 
 // ── Transit Response Types ─────────────────────────────────────────────────────
@@ -197,7 +199,7 @@ export interface Tier1Reading {
   impact: string;
 }
 
-// ── Topic Summary (freemium: 6 temas free + capa Pro) ─────────────────────────
+// ── Resumen por temas ─────────────────────────────────────────────────────────
 
 export type TopicId =
   | "amor"

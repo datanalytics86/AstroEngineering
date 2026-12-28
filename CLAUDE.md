@@ -26,8 +26,7 @@ Lee también `AGENTS.md` (flujo de trabajo), `DEPLOY.md` (variables y despliegue
 | `frontend/app/semestre/[id]` y `components/semester` | Pantalla principal de 6 meses |
 | `frontend/lib/semester.ts`, `council.ts`, `hitlog.ts` | Fechas clave, síntesis y registro de aciertos. Módulos puros |
 | `frontend/lib/storage.ts` | Todo lo guardado en el navegador |
-| `frontend/lib/auth/owner.ts`, `app/acceso` | Acceso privado del dueño |
-| `frontend/lib/billing`, `lib/gifts.ts`, `lib/db` | Pagos y regalos, apagados. Los pedidos viven en memoria |
+| `frontend/middleware.ts`, `lib/auth`, `app/acceso` | Sitio privado: quién entra, límites y cabeceras de seguridad |
 
 ## Comandos
 
@@ -52,7 +51,7 @@ npm run build && npx playwright test
 4. **BaZi.** Año y mes se deciden en UTC con el Sol real, nunca con hora de Pekín.
 5. **El consejo no cambia fechas.** La astrología occidental las marca; el BaZi da el tono del mes; la numerología es contexto.
 6. **Lo guardado que no se puede recalcular** (cartas, residencia, sexo y registro de aciertos) nunca se borra para hacer espacio.
-7. **Vista gratis.** El recorte a 30 días ocurre en el navegador. Hay que moverlo al servidor antes de cobrar.
+7. **Sitio de una persona.** No hay pagos ni cuentas. Con `OWNER_ACCESS_KEY` y `SESSION_SECRET` todo pide entrar; en producción, sin ellas queda cerrado.
 8. **Latitudes altas.** Placidus falla sobre 66°: `houses.py` pasa a signos enteros.
 9. **Repo público.** Ningún dato de nacimiento, resultado ni captura de personas reales.
 10. **Textos.** Todo lo visible va en `es.ts` y `en.ts`, con las mismas claves.
@@ -60,5 +59,6 @@ npm run build && npx playwright test
 ## Decisiones vigentes
 
 - Numerología de la escuela Phillips. Sexo opcional. Día chino desde la medianoche solar.
-- Textos legales con nombre y correo, tomados de Vercel. RUT y domicilio, antes de cobrar.
+- El producto de pago se retiró el 28-12-2026. El sitio es para uso del dueño y para contrastar hechos con el pronóstico.
+- Textos legales con nombre y correo, tomados de Vercel.
 - El detalle de cada ronda está en `docs/ronda1`, `docs/ronda2`, `docs/ronda3` y `docs/v1/DECISIONS.md`.

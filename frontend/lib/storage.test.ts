@@ -80,11 +80,11 @@ describe("storage · versionado y limpieza al borrar cartas", () => {
   });
 
   it("guarda y lee tránsitos por año bajo v3 e invalida v2", () => {
-    localStorage.setItem("astro_transit_v2:carta1_2027", JSON.stringify(syntheticTransits));
+    localStorage.setItem("astro_transit_v3:carta1_2027", JSON.stringify(syntheticTransits));
     expect(loadYearTransits("carta1", 2027)).toBeNull();
 
     saveYearTransits("carta1", 2027, syntheticTransits);
-    expect(localStorage.getItem("astro_transit_v3:carta1_2027")).not.toBeNull();
+    expect(localStorage.getItem("astro_transit_v4:carta1_2027")).not.toBeNull();
     expect(loadYearTransits("carta1", 2027)).toEqual(syntheticTransits);
   });
 
@@ -103,7 +103,7 @@ describe("storage · versionado y limpieza al borrar cartas", () => {
     localStorage.setItem(`astro_chart_${otherId}`, JSON.stringify(syntheticChart));
     localStorage.setItem(`astro_birth_${otherId}`, JSON.stringify(syntheticBirth));
     localStorage.setItem(`astro_transit_${id}`, JSON.stringify(syntheticTransits));
-    localStorage.setItem(`astro_transit_v2:${id}_2026`, JSON.stringify(syntheticTransits));
+    localStorage.setItem(`astro_transit_v3:${id}_2026`, JSON.stringify(syntheticTransits));
     saveYearTransits(id, 2027, syntheticTransits);
     saveYearTransits(otherId, 2027, syntheticTransits);
     localStorage.setItem(`astro_sr_${id}`, JSON.stringify(syntheticChart));
@@ -117,14 +117,14 @@ describe("storage · versionado y limpieza al borrar cartas", () => {
     expect(localStorage.getItem(`astro_chart_${id}`)).toBeNull();
     expect(localStorage.getItem(`astro_birth_${id}`)).toBeNull();
     expect(localStorage.getItem(`astro_transit_${id}`)).toBeNull();
-    expect(localStorage.getItem(`astro_transit_v2:${id}_2026`)).toBeNull();
-    expect(localStorage.getItem(`astro_transit_v3:${id}_2027`)).toBeNull();
+    expect(localStorage.getItem(`astro_transit_v3:${id}_2026`)).toBeNull();
+    expect(localStorage.getItem(`astro_transit_v4:${id}_2027`)).toBeNull();
     expect(localStorage.getItem(`astro_sr_${id}`)).toBeNull();
     expect(localStorage.getItem(`astro_sr_v2:${id}`)).toBeNull();
 
     // La otra carta con prefijo compartido permanece intacta
     expect(localStorage.getItem(`astro_chart_${otherId}`)).not.toBeNull();
-    expect(localStorage.getItem(`astro_transit_v3:${otherId}_2027`)).not.toBeNull();
+    expect(localStorage.getItem(`astro_transit_v4:${otherId}_2027`)).not.toBeNull();
     expect(localStorage.getItem(`astro_sr_v2:${otherId}`)).not.toBeNull();
   });
 });

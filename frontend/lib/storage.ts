@@ -68,7 +68,8 @@ export function loadTransits(id: string): TransitResponse | null {
 
 // Tránsitos cacheados por año calendario — clave: astro_transit_v3:{id}_{year}
 // Caché v3: invalida respuestas anteriores al incluir ángulos, pasadas múltiples y percentiles calibrados.
-const TRANSIT_YEAR_VERSION = "v3:";
+// v4: el año guardado va de enero a diciembre. v3 guardaba 12 meses móviles desde la carta.
+const TRANSIT_YEAR_VERSION = "v4:";
 
 export function saveYearTransits(id: string, year: number, transits: TransitResponse): void {
   const key = `${PREFIX_TRANSIT}${TRANSIT_YEAR_VERSION}${id}_${year}`;
