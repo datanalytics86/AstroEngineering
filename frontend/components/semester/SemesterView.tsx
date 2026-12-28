@@ -14,9 +14,18 @@ import {
   type SemesterRow,
   type Tone,
 } from "@/lib/semester";
+import {
+  agreementCopy,
+  monthCopy,
+  type BaziSex,
+  type CouncilNote,
+  type CouncilResponse,
+} from "@/lib/council";
+import type { LogAnswer, LogEntry } from "@/lib/hitlog";
 import { parseLocalDate } from "@/lib/date-utils";
 import { useT } from "@/lib/i18n";
 import { ResidencePicker } from "@/components/ResidencePicker";
+import { CouncilSection, type CouncilLoadState } from "./CouncilSection";
 import {
   calendarDayDiff,
   formatDateList,
@@ -45,6 +54,16 @@ export interface SemesterViewProps {
   residence: SavedResidence | null;
   residenceAssumed: boolean;
   onChangeResidence: (residence: SavedResidence) => void;
+  council: CouncilResponse | null;
+  councilState: CouncilLoadState;
+  councilNotes: CouncilNote[];
+  sex: BaziSex | null;
+  today: string;
+  hitLog: LogEntry[];
+  logSaveError: boolean;
+  onChangeSex: (sex: BaziSex | null) => void;
+  onRetryCouncil: () => void;
+  onAnswerLog: (entryId: string, answer: LogAnswer) => void;
 }
 
 function toneClassName(tone: Tone): string {
@@ -82,9 +101,27 @@ export function SemesterView({
   residence,
   residenceAssumed,
   onChangeResidence,
+  council,
+  councilState,
+  councilNotes,
+  sex,
+  today,
+  hitLog,
+  logSaveError,
+  onChangeSex,
+  onRetryCouncil,
+  onAnswerLog,
 }: SemesterViewProps) {
   const { t, lang } = useT();
   const locale: "es" | "en" = lang === "en" ? "en" : "es";
+
+  const notesByDate = useMemo(() => {
+    const map = new Map<string, CouncilNote>();
+    for (const note of councilNotes) {
+      map.set(note.date, note);
+    }
+    return map;
+  }, [councilNotes]);
 
   const defaultOpenDate = useMemo(() => {
     const firstRoce = semester.dates.find((d) => d.tone === "roce");
@@ -327,6 +364,11 @@ export function SemesterView({
                 const leadAdvice = kd.lead ? adviceFor(kd.lead.natal, kd.tone, locale) : null;
                 const toneLabel = t(`semester.tone.${kd.tone}`);
                 const { items: visibleContacts, extra } = selectVisibleContacts(kd);
+                const note =
+                  isPro && council !== null && councilState !== "error"
+                    ? notesByDate.get(kd.date) ?? null
+                    : null;
+                const mc = note ? monthCopy(note.month, locale) : null;
 
                 return (
                   <li key={kd.date} className={isOpen ? styles.cardItemOpen : undefined}>
@@ -390,6 +432,17 @@ export function SemesterView({
                           </span>
                         </li>
                       ) : null}
+                      {note && mc && (
+                        <li className={styles.baziContact}>
+                          <b>{t("council.card.label")}</b>
+                          <span>
+                            {agreementCopy(note.agreement, locale)}.
+                            {note.agreement !== "sin_senal" ? (
+                              <em> {mc.motivo}</em>
+                            ) : null}
+                          </span>
+                        </li>
+                      )}
                     </ul>
                   </li>
                 );
@@ -599,6 +652,23 @@ export function SemesterView({
         </div>
       </div>
 
+      {/* Sección El consejo (solo con Pro) */}
+      {isPro && (
+        <CouncilSection
+          semester={semester}
+          council={council}
+          councilState={councilState}
+          notes={councilNotes}
+          sex={sex}
+          today={today}
+          hitLog={hitLog}
+          logSaveError={logSaveError}
+          onChangeSex={onChangeSex}
+          onRetry={onRetryCouncil}
+          onAnswerLog={onAnswerLog}
+        />
+      )}
+
       {/* Bloque sin Pro: conteo de fechas ocultas (sin revelarlas) + enlace a /pro */}
       {!isPro && (
         <section className={styles.paywall} aria-label={t("semester.paywall.cta")}>
@@ -611,6 +681,7 @@ export function SemesterView({
 
       {/* Pie */}
       <footer className={styles.footer}>
+        {isPro && <p>{t("council.footer")}</p>}
         <p>{t("semester.footer")}</p>
         {!birthTimeKnown && <p>{t("semester.no_time_note")}</p>}
         <Link href={`/carta/${chartId}`} className={styles.backLink}>

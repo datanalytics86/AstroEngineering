@@ -160,6 +160,44 @@ async function seedChart(page: Page) {
   );
 }
 
+async function mockCouncilRoute(page: Page) {
+  await page.route("**/api/council", async (route) => {
+    const body = route.request().postDataJSON() as { start_date: string; end_date: string };
+    const pillar = {
+      stem: "辛",
+      branch: "丑",
+      element: "metal",
+      polarity: "yin",
+      animal: "buey",
+      hidden: ["己", "癸", "辛"],
+      ten_god: "pian_cai",
+    };
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        bazi: {
+          day_master: "辛",
+          pillars: { year: pillar, month: pillar, day: { ...pillar, ten_god: null }, hour: pillar },
+          alternatives: [],
+          warnings: [],
+          true_solar_time: "10:15",
+          luck: null,
+          months: [{ start: body.start_date, end: body.end_date, pillar, relations: [], tone: "parejo" }],
+          years: [{ start: body.start_date, end: body.end_date, pillar, relations: [], tone: "parejo" }],
+        },
+        numerology: {
+          school: "phillips",
+          ruling_number: 3,
+          digit_counts: { "1": 2, "5": 2, "9": 2 },
+          arrows: [],
+          first_peak_age: 33,
+        },
+      }),
+    });
+  });
+}
+
 test.describe("Pantalla /semestre/[id]", () => {
   test("Pro: titular, fechas, solicitud 182 días con residencia, cambio de residencia y contactos", async ({
     page,
@@ -195,6 +233,8 @@ test.describe("Pantalla /semestre/[id]", () => {
         body: JSON.stringify(buildRichTransitResponse(body.start_date)),
       });
     });
+
+    await mockCouncilRoute(page);
 
     await page.route("**/api/places**", async (route) => {
       await route.fulfill({
@@ -354,6 +394,8 @@ test.describe("Pantalla /semestre/[id]", () => {
       });
     });
 
+    await mockCouncilRoute(page);
+
     await page.goto(`/semestre/${CHART_ID}`);
 
     await expect(page.locator("h1")).toHaveText("Un semestre parejo");
@@ -402,6 +444,8 @@ test.describe("Pantalla /semestre/[id]", () => {
         }),
       });
     });
+
+    await mockCouncilRoute(page);
 
     await page.goto(`/semestre/${CHART_ID}`);
 

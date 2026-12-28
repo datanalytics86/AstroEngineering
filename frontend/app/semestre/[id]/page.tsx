@@ -5,10 +5,16 @@ import { useParams, useRouter } from "next/navigation";
 import type { BirthData, ChartResponse, TransitResponse } from "@/lib/types";
 import {
   loadChart,
+  loadCouncil,
+  loadLog,
   loadResidence,
   loadSemester,
+  loadSex,
+  saveCouncil,
+  saveLog,
   saveResidence,
   saveSemester,
+  saveSex,
 } from "@/lib/storage";
 import {
   buildSemester,
@@ -16,14 +22,33 @@ import {
   previewSemester,
   resolveResidence,
   semesterRequest,
+  todayIn,
   type SavedResidence,
 } from "@/lib/semester";
+import {
+  councilNotes,
+  councilRequest,
+  type BaziSex,
+  type CouncilResponse,
+} from "@/lib/council";
+import {
+  answerLog,
+  syncLog,
+  type LogAnswer,
+  type LogEntry,
+} from "@/lib/hitlog";
 import { postWithWakingRetry } from "@/lib/api-fetch";
 import { useT } from "@/lib/i18n";
 import { SemesterView } from "@/components/semester/SemesterView";
+import type { CouncilLoadState } from "@/components/semester/CouncilSection";
 import styles from "@/components/semester/semester.module.css";
 
 type LoadState = "loading" | "waking" | "ready" | "rate_limit" | "error";
+
+interface DateWindow {
+  start_date: string;
+  end_date: string;
+}
 
 const ANGLE_POINTS = new Set(["Ascendente", "MC"]);
 
@@ -55,11 +80,24 @@ export default function SemestrePage() {
   const [entitlementsReady, setEntitlementsReady] = useState(false);
 
   const [transitData, setTransitData] = useState<TransitResponse | null>(null);
+  const [activeWindow, setActiveWindow] = useState<DateWindow | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
 
-  const reqSeqRef = useRef(0);
+  const [sex, setSex] = useState<BaziSex | null>(null);
+  const [councilData, setCouncilData] = useState<CouncilResponse | null>(null);
+  const [councilState, setCouncilState] = useState<CouncilLoadState>("idle");
+  const [councilRetryNonce, setCouncilRetryNonce] = useState(0);
 
-  // 1. Cargar carta y residencia guardada; redirigir a /nueva si no existe
+  const [hitLog, setHitLog] = useState<LogEntry[]>([]);
+  const [logSaveError, setLogSaveError] = useState(false);
+
+  const reqSeqRef = useRef(0);
+  const councilSeqRef = useRef(0);
+  const forceCouncilRefreshRef = useRef(false);
+  const initialLoadedRef = useRef(false);
+  const hitLogRef = useRef<LogEntry[]>([]);
+
+  // 1. Cargar carta, residencia, sexo y registro guardados; redirigir a /nueva si no existe
   useEffect(() => {
     if (!id) {
       router.replace("/nueva");
@@ -70,9 +108,21 @@ export default function SemestrePage() {
       router.replace("/nueva");
       return;
     }
+    reqSeqRef.current += 1;
+    councilSeqRef.current += 1;
+    initialLoadedRef.current = false;
     setChart(stored.chart);
     setBirthData(stored.birthData);
     setSavedResidence(loadResidence(id));
+    setSex(loadSex(id));
+    const storedLog = loadLog(id);
+    hitLogRef.current = storedLog;
+    setHitLog(storedLog);
+    setLogSaveError(false);
+    setTransitData(null);
+    setActiveWindow(null);
+    setCouncilData(null);
+    setCouncilState("idle");
     setChartChecked(true);
   }, [id, router]);
 
@@ -112,16 +162,26 @@ export default function SemestrePage() {
       forceRefresh: boolean,
     ) => {
       const seq = ++reqSeqRef.current;
+      // Invalidar cualquier consulta de consejo en curso antes de recalcular tránsitos
+      councilSeqRef.current += 1;
+      setCouncilData(null);
+      setCouncilState("idle");
+
       const reqBody = semesterRequest(c, b, resObj);
-      const cacheKey = {
+      const win: DateWindow = {
         start_date: reqBody.start_date,
         end_date: reqBody.end_date,
+      };
+      const cacheKey = {
+        start_date: win.start_date,
+        end_date: win.end_date,
         tz_name: resObj?.tz_name ?? null,
       };
 
       if (!forceRefresh) {
         const cached = loadSemester(id, cacheKey);
         if (cached) {
+          setActiveWindow(win);
           setTransitData(cached);
           setLoadState("ready");
           return;
@@ -150,6 +210,7 @@ export default function SemestrePage() {
         if (reqSeqRef.current !== seq) return;
 
         saveSemester(id, cacheKey, data);
+        setActiveWindow(win);
         setTransitData(data);
         setLoadState("ready");
       } catch {
@@ -161,14 +222,97 @@ export default function SemestrePage() {
     [id],
   );
 
+  // 4. Obtener consejo (BaZi + numerología) solo con Pro y después de tener transitData
+  const fetchCouncilData = useCallback(
+    async (
+      b: BirthData,
+      resObj: SavedResidence | null,
+      currentSex: BaziSex | null,
+      win: DateWindow,
+      forceRefresh: boolean,
+    ) => {
+      const seq = ++councilSeqRef.current;
+      const cacheKey = {
+        start_date: win.start_date,
+        end_date: win.end_date,
+        tz_name: resObj?.tz_name ?? null,
+        sex: currentSex,
+      };
+
+      if (!forceRefresh) {
+        const cached = loadCouncil(id, cacheKey);
+        if (cached) {
+          setCouncilData(cached);
+          setCouncilState("ready");
+          return;
+        }
+      }
+
+      setCouncilState("loading");
+      const reqBody = councilRequest(b, resObj, currentSex, win);
+      try {
+        const res = await postWithWakingRetry("/api/council", reqBody);
+        if (councilSeqRef.current !== seq) return;
+
+        if (!res.ok) {
+          setCouncilData(null);
+          setCouncilState("error");
+          return;
+        }
+
+        const data = (await res.json()) as CouncilResponse;
+        if (councilSeqRef.current !== seq) return;
+
+        saveCouncil(id, cacheKey, data);
+        setCouncilData(data);
+        setCouncilState("ready");
+      } catch {
+        if (councilSeqRef.current === seq) {
+          setCouncilData(null);
+          setCouncilState("error");
+        }
+      }
+    },
+    [id],
+  );
+
   // Carga inicial una vez que tenemos carta y residencia resuelta
-  const initialLoadedRef = useRef(false);
   useEffect(() => {
     if (!chartChecked || !chart || !birthData) return;
     if (initialLoadedRef.current) return;
     initialLoadedRef.current = true;
     void fetchSemesterData(chart, birthData, resolved.residence, false);
   }, [chartChecked, chart, birthData, resolved.residence, fetchSemesterData]);
+
+  // Solicitar el consejo después de tener tránsitos listos (solo con Pro)
+  useEffect(() => {
+    if (
+      !id ||
+      !entitlementsReady ||
+      !isPro ||
+      loadState !== "ready" ||
+      !transitData ||
+      !birthData ||
+      !activeWindow
+    ) {
+      return;
+    }
+    const force = forceCouncilRefreshRef.current;
+    forceCouncilRefreshRef.current = false;
+    void fetchCouncilData(birthData, resolved.residence, sex, activeWindow, force);
+  }, [
+    id,
+    entitlementsReady,
+    isPro,
+    loadState,
+    transitData,
+    birthData,
+    resolved.residence,
+    sex,
+    activeWindow,
+    councilRetryNonce,
+    fetchCouncilData,
+  ]);
 
   function handleChangeResidence(next: SavedResidence) {
     if (!id || !chart || !birthData) return;
@@ -180,6 +324,17 @@ export default function SemestrePage() {
   function handleRetry() {
     if (!chart || !birthData) return;
     void fetchSemesterData(chart, birthData, resolved.residence, true);
+  }
+
+  function handleChangeSex(nextSex: BaziSex | null) {
+    if (!id) return;
+    saveSex(id, nextSex);
+    setSex(nextSex);
+  }
+
+  function handleRetryCouncil() {
+    forceCouncilRefreshRef.current = true;
+    setCouncilRetryNonce((n) => n + 1);
   }
 
   const birthTimeKnown = birthData?.birth_time_known !== false;
@@ -210,6 +365,63 @@ export default function SemestrePage() {
       dailyLoad: (cleanData.daily_load ?? []).slice(0, PREVIEW_DAYS),
     };
   }, [transitData, isPro, birthTimeKnown]);
+
+  const today = useMemo(
+    () => todayIn(resolved.residence?.tz_name ?? birthData?.tz_name ?? "UTC"),
+    [resolved.residence?.tz_name, birthData?.tz_name],
+  );
+
+  const notes = useMemo(() => {
+    if (!isPro || !computed || !councilData) return [];
+    return councilNotes(computed.semester, councilData);
+  }, [isPro, computed, councilData]);
+
+  // 5. Sincronizar registro de aciertos con Pro cuando el consejo terminó (éxito o error)
+  useEffect(() => {
+    if (
+      !id ||
+      !isPro ||
+      !entitlementsReady ||
+      loadState !== "ready" ||
+      !computed
+    ) {
+      return;
+    }
+    if (councilState !== "ready" && councilState !== "error") {
+      return;
+    }
+    const current = hitLogRef.current;
+    const effectiveNotes = councilState === "ready" ? notes : [];
+    const next = syncLog(
+      current,
+      computed.semester,
+      effectiveNotes,
+      computed.dailyLoad,
+      today,
+    );
+    if (next !== current) {
+      hitLogRef.current = next;
+      const saved = saveLog(id, next);
+      setLogSaveError(!saved);
+      setHitLog(next);
+    }
+  }, [id, isPro, entitlementsReady, loadState, computed, councilState, notes, today]);
+
+  const handleAnswerLog = useCallback(
+    (entryId: string, answer: LogAnswer) => {
+      if (!id) return;
+      const current = hitLogRef.current;
+      const target = current.find((entry) => entry.id === entryId);
+      if (!target || target.answer !== null || target.end >= today) return;
+      const next = answerLog(current, entryId, answer, today);
+      if (next === current) return;
+      hitLogRef.current = next;
+      const saved = saveLog(id, next);
+      setLogSaveError(!saved);
+      setHitLog(next);
+    },
+    [id, today],
+  );
 
   // Estado de error / 429
   if (loadState === "error" || loadState === "rate_limit") {
@@ -266,6 +478,16 @@ export default function SemestrePage() {
       residence={resolved.residence}
       residenceAssumed={resolved.assumed}
       onChangeResidence={handleChangeResidence}
+      council={councilData}
+      councilState={councilState}
+      councilNotes={notes}
+      sex={sex}
+      today={today}
+      hitLog={hitLog}
+      logSaveError={logSaveError}
+      onChangeSex={handleChangeSex}
+      onRetryCouncil={handleRetryCouncil}
+      onAnswerLog={handleAnswerLog}
     />
   );
 }
