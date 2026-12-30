@@ -1,7 +1,8 @@
 import type { ChartResponse, BirthData, TransitResponse } from "./types";
 import type { SavedResidence } from "./semester";
 import type { BaziSex, CouncilResponse } from "./council";
-import type { LogEntry } from "./hitlog";
+import { mergeLog, type LogEntry } from "./hitlog";
+import { isFact, mergeFacts, type Fact } from "./facts";
 
 const PREFIX_CHART   = "astro_chart_";
 const PREFIX_TRANSIT = "astro_transit_";
@@ -12,6 +13,7 @@ const PREFIX_SEMESTER = `${PREFIX_SEMESTER_BASE}v1:`;
 const PREFIX_COUNCIL_BASE = "astro_council_";
 const PREFIX_COUNCIL = `${PREFIX_COUNCIL_BASE}v1:`;
 const PREFIX_SEX = "astro_sex_";
+const PREFIX_FACTS = "astro_facts_v1:";
 const PREFIX_LOG_BASE = "astro_log_";
 const PREFIX_LOG = `${PREFIX_LOG_BASE}v1:`;
 
@@ -204,6 +206,7 @@ export function deleteChart(id: string): void {
   localStorage.removeItem(PREFIX_COUNCIL + id);
   localStorage.removeItem(PREFIX_SEX + id);
   localStorage.removeItem(PREFIX_LOG + id);
+  localStorage.removeItem(PREFIX_FACTS + id);
   Object.keys(localStorage)
     .filter(
       (k) =>
@@ -219,7 +222,7 @@ export function deleteChart(id: string): void {
 // ── Housekeeping ──────────────────────────────────────────────────────────────
 
 function pruneStorage(): void {
-  // Solo borra cachés que se pueden recalcular. Nunca cartas, datos de nacimiento, residencia, sexo ni registro.
+  // Solo borra cachés que se pueden recalcular. Nunca cartas, datos de nacimiento, residencia, sexo, registro ni hechos.
   Object.keys(localStorage)
     .filter(
       (k) =>
@@ -493,3 +496,79 @@ export function loadLog(id: string): LogEntry[] {
   }
 }
 
+// ── Hechos y respaldo (Ronda 4) ───────────────────────────────────────────────
+
+export function loadFacts(id: string): Fact[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(PREFIX_FACTS + id) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter(isFact) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveFacts(id: string, facts: Fact[]): boolean {
+  return setKept(PREFIX_FACTS + id, JSON.stringify(facts));
+}
+
+/** Guarda algo que no se puede recalcular: si no hay espacio, primero borra cachés. */
+function setKept(key: string, value: string): boolean {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch {
+      if (attempt === 0) pruneStorage();
+    }
+  }
+  return false;
+}
+
+/** Lo que no se puede recalcular. Los cálculos guardados no van en el respaldo. */
+const BACKUP_PREFIXES = [PREFIX_CHART, PREFIX_BIRTH, PREFIX_RESIDENCE, PREFIX_SEX, PREFIX_LOG, PREFIX_FACTS];
+
+export function exportBackup(now: Date = new Date()): string {
+  const items: Record<string, string> = {};
+  for (const key of Object.keys(localStorage).sort()) {
+    const value = localStorage.getItem(key);
+    if (value !== null && BACKUP_PREFIXES.some((p) => key.startsWith(p))) items[key] = value;
+  }
+  return JSON.stringify({ app: "astroengine", version: 1, exported: now.toISOString(), items }, null, 1);
+}
+
+/** Completa lo que falta. No pisa lo que ya existe, y une los hechos y el registro de aciertos. */
+export function importBackup(text: string): { restored: number; kept: number } | null {
+  let items: unknown;
+  try {
+    const parsed = JSON.parse(text) as { app?: unknown; version?: unknown; items?: unknown };
+    if (parsed?.app !== "astroengine" || parsed.version !== 1) return null;
+    items = parsed.items;
+  } catch {
+    return null;
+  }
+  if (typeof items !== "object" || items === null || Array.isArray(items)) return null;
+  let restored = 0;
+  let kept = 0;
+  for (const [key, value] of Object.entries(items)) {
+    const prefix = BACKUP_PREFIXES.find((p) => key.startsWith(p));
+    if (!prefix || typeof value !== "string") continue;
+    const id = key.slice(prefix.length);
+    const current = localStorage.getItem(key);
+    let next = value;
+    try {
+      const incoming: unknown = JSON.parse(value);
+      if (prefix === PREFIX_FACTS && Array.isArray(incoming)) {
+        next = JSON.stringify(mergeFacts(loadFacts(id), incoming.filter(isFact)));
+      } else if (prefix === PREFIX_LOG && Array.isArray(incoming)) {
+        next = JSON.stringify(mergeLog(loadLog(id), incoming.filter(isValidLogEntry)));
+      } else if (current !== null) {
+        next = current;
+      }
+    } catch {
+      continue;
+    }
+    if (next === current) kept++;
+    else if (setKept(key, next)) restored++;
+  }
+  return { restored, kept };
+}

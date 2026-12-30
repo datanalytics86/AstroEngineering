@@ -99,6 +99,13 @@ export default function SavedCharts({
                     <button
                       type="button"
                       className={`${button} text-ink-2 hover:text-ink`}
+                      onClick={() => router.push(`/hechos/${c.id}`)}
+                    >
+                      {t("facts.short")}
+                    </button>
+                    <button
+                      type="button"
+                      className={`${button} text-ink-2 hover:text-ink`}
                       onClick={() => router.push(`/carta/${c.id}`)}
                     >
                       {t("nueva.saved.view")}

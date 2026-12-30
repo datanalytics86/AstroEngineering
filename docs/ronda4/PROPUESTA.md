@@ -1,6 +1,6 @@
 # Ronda 4 · Contrastar hechos con el pronóstico
 
-Estado: propuesta, 28-12-2026. Falta la decisión del dueño.
+Estado, 30-12-2026: hechos los puntos 1, 2 y 4, y el respaldo. Del punto 3 está el método "personal" (sin los tres puntos generacionales) junto al actual. El clásico completo queda para después de tener hechos.
 
 ## Qué se midió
 
@@ -24,13 +24,13 @@ Lectura: hoy, parte de las fechas son de la generación y no de la persona. Sin 
 
 ## Cuántos hechos hacen falta
 
-Las fechas clave cubren cerca del 14 % de los días, así que ese es el acierto esperable por azar. Con 5 % de falsa alarma y 80 % de probabilidad de notarlo:
+Las fechas clave cubren cerca del 14 % de los días, así que ese es el acierto esperable por azar. Como se prueban dos métodos, cada uno pide 2,5 % de falsa alarma. Con 80 % de probabilidad de notarlo:
 
 | Si el método acierta… | Hechos necesarios |
 |---|---|
-| 1,5 veces más que el azar | 187 |
-| 2 veces más | 55 |
-| 2,5 veces más | 28 |
-| 3 veces más | 18 |
+| 1,5 veces más que el azar | 238 |
+| 2 veces más | 71 |
+| 2,5 veces más | 34 |
+| 3 veces más | 23 |
 
 Con 20 o 30 hechos solo se vería un efecto grande. No verlo no prueba que no exista uno pequeño.

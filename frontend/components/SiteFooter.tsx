@@ -12,6 +12,9 @@ export default function SiteFooter() {
         <a href="/guia" className="underline decoration-[var(--line)] hover:text-accent">
           {t("footer.guides")}
         </a>
+        <a href="/fuentes" className="underline decoration-[var(--line)] hover:text-accent">
+          {t("sources.title")}
+        </a>
         <a href="/privacidad" className="underline decoration-[var(--line)] hover:text-accent">
           {t("footer.privacy")}
         </a>

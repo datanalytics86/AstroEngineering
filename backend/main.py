@@ -22,6 +22,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from astro.models import (
+    HistoryRequest, HistoryResponse,
     BirthData, TransitRequest, ChartResponse, TransitResponse, SolarReturnRequest,
     MundaneRequest, MundaneResponse, CountryInfo, CalendarResponse, PlaceHit,
     CouncilRequest, CouncilResponse,
@@ -33,6 +34,7 @@ from astro.national import NATIONAL_CHARTS, compute_national_planets
 from astro.calendar import compute_daily_calendar
 from astro.places import get_index
 from astro.cache import transit_lru, transit_cache_key
+from astro.backtest import load_history
 from astro.bazi import compute_bazi
 from astro.numerology import compute_numerology
 
@@ -455,6 +457,21 @@ async def get_calendar(request: Request, year: int, month: int):
         _track("calendar.compute.error", duration_ms=duration_ms, year=year, month=month)
         _capture_exc(exc)
         raise HTTPException(status_code=500, detail="Error en calendario astrológico")
+
+
+@app.post("/api/history", response_model=HistoryResponse)
+@limiter.limit("5/minute")
+async def get_history(request: Request, body: HistoryRequest):
+    """Carga diaria de años pasados con los dos métodos. No recibe ni guarda hechos."""
+    try:
+        points = [p.model_dump() for p in body.natal_planets]
+        return await run_compute(load_history, points, body.start_date, body.end_date)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.error("Error en historial de carga: %s", type(exc).__name__)
+        _capture_exc(exc)
+        raise HTTPException(status_code=500, detail="Error en historial de carga")
 
 
 @app.post("/api/council", response_model=CouncilResponse)

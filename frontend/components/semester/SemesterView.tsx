@@ -650,6 +650,12 @@ export function SemesterView({
         <p>{t("council.footer")}</p>
         <p>{t("semester.footer")}</p>
         {!birthTimeKnown && <p>{t("semester.no_time_note")}</p>}
+        <Link href={`/hechos/${chartId}`} className={styles.backLink}>
+          {t("facts.link")}
+        </Link>
+        <Link href="/fuentes" className={styles.backLink}>
+          {t("sources.link")}
+        </Link>
         <Link href={`/carta/${chartId}`} className={styles.backLink}>
           {t("semester.back_to_chart")}
         </Link>

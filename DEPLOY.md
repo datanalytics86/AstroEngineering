@@ -12,6 +12,18 @@ Guía corta y **actual**.
 
 > **Verificación 2026-08:** el FE en Vercel proxya correctamente carta/calendario (200). El host API real es `astroengine-backend.onrender.com` (`{"status":"ok","service":"astroengine-backend"}` + `/api/calendar` 200). Si se desea el host corto como canónico, hay que apuntarlo al mismo servicio Render o deprecarlo.
 
+## Publicar el sitio privado, paso a paso
+
+Hazlo en este orden. Las claves se crean en tu equipo con `openssl rand -hex 32` (una distinta para cada una) y no se escriben en el repositorio ni en un chat.
+
+1. **Render**, servicio `astroengine-backend`, *Environment*: `BACKEND_PROXY_KEY` = clave 1. Revisa que `FRONTEND_URL` sea `https://astro-engineering.vercel.app`.
+2. **Vercel**, *Settings → Environment Variables*, ambiente *Production*: `BACKEND_PROXY_KEY` = la misma clave 1; `OWNER_ACCESS_KEY` = clave 2, la que escribirás para entrar; `SESSION_SECRET` = clave 3; `NEXT_PUBLIC_LEGAL_NAME` y `NEXT_PUBLIC_SUPPORT_EMAIL`.
+3. Unir `release/v1-comercial` a `main`. Render y Vercel publican solos.
+4. Espera a que ambos digan que terminaron. Render tarda más; mientras tanto el sitio puede dar errores.
+5. Abre el sitio en una ventana privada: debe pedir la clave. Entra, crea tu carta, abre los 6 meses y descarga un respaldo en **Mis cartas**.
+
+Si algo sale mal: *Rollback*, más abajo.
+
 ## Variables de entorno
 
 ### Render (backend) — obligatorias
@@ -139,6 +151,8 @@ curl -s https://astroengine-backend.onrender.com/health
 | `POST /api/chart` | 20/min |
 | `POST /api/transits` | 5/min |
 | `POST /api/solar-return` | 10/min |
+| `POST /api/council` | 10/min |
+| `POST /api/history` | 5/min |
 | `POST /api/mundane` | 5/min |
 | `GET /api/mundane/countries` | 10/min |
 | `GET /api/calendar` | 10/min |

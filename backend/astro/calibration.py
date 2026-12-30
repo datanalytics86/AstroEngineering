@@ -44,6 +44,10 @@ NATAL_PLANETS: tuple[str, ...] = (
 ANGLE_POINTS: tuple[str, ...] = ("Ascendente", "MC")
 CALIBRATED_POINTS: frozenset[str] = frozenset(NATAL_PLANETS + ANGLE_POINTS)
 
+# Puntos natales casi iguales para toda una generación (docs/ronda4/PROPUESTA.md).
+# El método "personal" los deja fuera; el "actual" los cuenta.
+GENERATIONAL_POINTS: frozenset[str] = frozenset(("Urano", "Neptuno", "Plutón"))
+
 # Aspectos mayores considerados en la carga diaria.
 MAJOR_ASPECT_NAMES: tuple[str, ...] = (
     "Conjunción",
@@ -123,13 +127,14 @@ def day_load(sky: dict[str, float], points: list[dict]) -> float:
     return total
 
 
-def percentile(value: float, points: list[dict], scale: str) -> float:
+def percentile(value: float, points: list[dict], scale: str, personal: bool = False) -> float:
     """Convierte una carga diaria o mensual en un percentil entre 0 y 100 (un decimal).
 
     Args:
         value: Carga del día (scale='dia') o promedio mensual (scale='mes').
         points: Puntos natales del payload; define si se usa 'con_angulos' o 'sin_angulos'.
         scale: 'dia' o 'mes'.
+        personal: usa la población calculada sin GENERATIONAL_POINTS (solo escala 'dia').
 
     Returns:
         Percentil en [0.0, 100.0] redondeado a un decimal.
@@ -138,7 +143,7 @@ def percentile(value: float, points: list[dict], scale: str) -> float:
         raise ValueError(f"Escala inválida: {scale!r}. Use 'dia' o 'mes'.")
 
     ref = _load_reference()
-    group = _select_group(points)
+    group = _select_group(points) + ("_personal" if personal else "")
     quantiles: list[float] = ref[group][scale]
 
     n = len(quantiles)

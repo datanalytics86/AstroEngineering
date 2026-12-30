@@ -22,7 +22,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from astro.calibration import NATAL_PLANETS, TRANSIT_PLANETS, day_load
+from astro.calibration import GENERATIONAL_POINTS, NATAL_PLANETS, TRANSIT_PLANETS, day_load
 from astro.chart import PLANET_IDS, calc_planet_position, to_julian_day
 from astro.houses import calc_houses
 
@@ -112,11 +112,15 @@ def build_reference(output_path: Path = OUTPUT_PATH) -> dict:
 
     day_loads_con: list[float] = []
     day_loads_sin: list[float] = []
+    personal_con: list[float] = []
+    personal_sin: list[float] = []
     month_loads_con: list[float] = []
     month_loads_sin: list[float] = []
 
     for _ in range(NUM_CHARTS):
         pts_sin, pts_con = _synthetic_chart_points(rng)
+        own_sin = [p for p in pts_sin if p["name"] not in GENERATIONAL_POINTS]
+        own_con = [p for p in pts_con if p["name"] not in GENERATIONAL_POINTS]
         for _ in range(WINDOWS_PER_CHART):
             start_idx = rng.randrange(max_start_offset + 1)
             win_sum_con = 0.0
@@ -127,6 +131,8 @@ def build_reference(output_path: Path = OUTPUT_PATH) -> dict:
                 load_con = day_load(sky, pts_con)
                 day_loads_sin.append(load_sin)
                 day_loads_con.append(load_con)
+                personal_sin.append(day_load(sky, own_sin))
+                personal_con.append(day_load(sky, own_con))
                 win_sum_sin += load_sin
                 win_sum_con += load_con
             month_loads_sin.append(win_sum_sin / WINDOW_DAYS)
@@ -149,6 +155,8 @@ def build_reference(output_path: Path = OUTPUT_PATH) -> dict:
             "dia": compute_quantiles(day_loads_sin),
             "mes": compute_quantiles(month_loads_sin),
         },
+        "con_angulos_personal": {"dia": compute_quantiles(personal_con)},
+        "sin_angulos_personal": {"dia": compute_quantiles(personal_sin)},
     }
 
     output_path.parent.mkdir(parents=True, exist_ok=True)

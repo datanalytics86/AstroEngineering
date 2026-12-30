@@ -11,4 +11,6 @@ post() { curl -s -o /tmp/smoke.json -w '%{http_code}' -X POST "$url$1" -H 'Conte
 [ "$(post /api/chart "$birth" otra)" = 403 ] || { echo "aceptó una clave errada"; exit 1; }
 [ "$(post /api/chart "$birth" "$key")" = 200 ] && grep -q '"Quirón"' /tmp/smoke.json || { echo "falló la carta"; exit 1; }
 [ "$(post /api/council "$council" "$key")" = 200 ] && grep -q '"day_master"' /tmp/smoke.json || { echo "falló el consejo"; exit 1; }
+history='{"natal_planets":[{"name":"Sol","longitude":54.5}],"start_date":"2024-01-01","end_date":"2024-12-31"}'
+[ "$(post /api/history "$history" "$key")" = 200 ] && grep -q '"personal"' /tmp/smoke.json || { echo "falló el historial"; exit 1; }
 echo "backend ok"

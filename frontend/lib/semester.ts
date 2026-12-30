@@ -398,6 +398,11 @@ function findPeakCandidates(daily: DailyLoad[]): PeakCandidate[] {
   return selected;
 }
 
+/** Tramos de las fechas clave de un semestre, con la regla de la pantalla. */
+export function keyWindows(daily: DailyLoad[]): { date: string; start: string; end: string }[] {
+  return findPeakCandidates(daily).map(({ date, start, end }) => ({ date, start, end }));
+}
+
 interface WeightedContact {
   contact: Contact;
   weight: number;

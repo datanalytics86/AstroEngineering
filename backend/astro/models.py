@@ -84,6 +84,33 @@ class TransitRequest(BaseModel):
         return self
 
 
+class HistoryRequest(BaseModel):
+    """Años completos hacia atrás para contrastar hechos con el pronóstico."""
+    natal_planets: list[NatalPlanetIn] = Field(..., min_length=1, max_length=20)
+    start_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+    @model_validator(mode="after")
+    def validate_date_range(self) -> "HistoryRequest":
+        start = date.fromisoformat(self.start_date)
+        end = date.fromisoformat(self.end_date)
+        if end <= start:
+            raise ValueError("end_date debe ser posterior a start_date")
+        if start.year < 1900 or end.year > 2100 or end.year - start.year > 60:
+            raise ValueError("Rango máximo: 60 años, entre 1900 y 2100")
+        return self
+
+
+class HistoryMethod(BaseModel):
+    load: list[float]
+    percentile: list[float]
+
+
+class HistoryResponse(BaseModel):
+    start_date: str
+    methods: dict[str, HistoryMethod]
+
+
 class MundaneRequest(BaseModel):
     start_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
