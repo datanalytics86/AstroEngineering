@@ -3,12 +3,13 @@ import { expect, test } from "@playwright/test";
 const ID = "hechos_ficticio";
 const planet = (name: string, longitude: number) => ({ name, longitude, sign: "Aries", degree_in_sign: 1, house: 1, retrograde: false });
 
+test.beforeEach(({ page }) => page.route("**/api/health", (r) => r.fulfill({ json: { status: "ok" } })));
+
 test("anota hechos, los compara sin enviarlos y los respalda", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   let sent = "";
-  await page.route("**/api/health", (r) => r.fulfill({ json: { status: "ok" } }));
   await page.route("**/api/history", async (r) => {
     sent = r.request().postData() ?? "";
     const { start_date, end_date } = JSON.parse(sent) as { start_date: string; end_date: string };

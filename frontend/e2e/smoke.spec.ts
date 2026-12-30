@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// Las pruebas no deben depender del servidor real ni cargarlo.
+test.beforeEach(({ page }) => page.route("**/api/health", (route) => route.fulfill({ json: { status: "ok" } })));
+
 test("home renders", async ({ page }) => {
   const res = await page.goto("/");
   expect(res?.ok()).toBeTruthy();
